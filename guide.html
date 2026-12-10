@@ -570,56 +570,42 @@
           <span class="badge b-green">所有配置永久保存 · 不用每集重设</span>
         </div>
         <p class="muted" style="margin-bottom:10px;">如果和上一集配置相同，直接发剧本就行；只有换剧组、换画风或换生图引擎时才需提前调一次。</p>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr><th>阶段</th><th>配置项</th><th>怎么设</th><th>记忆方式与说明</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="badge b-amber">发剧本前先定</span></td>
-                <td><b>剧组名</b></td>
-                <td><span class="code">/new</span> 或 <span class="code">/series</span></td>
-                <td>按剧名隔离角色脸库，不同小说绝不串脸</td>
-              </tr>
-              <tr>
-                <td><span class="badge b-amber">发剧本前先定</span></td>
-                <td><b>视觉画风</b></td>
-                <td>底部 <b>🎨 可视化选画风</b></td>
-                <td><b>永久绑定在该剧名下</b>；后台 5 套红果爽剧节奏随剧本自动叠加</td>
-              </tr>
-              <tr>
-                <td><span class="badge b-amber">发剧本前先定</span></td>
-                <td><b>生图渠道/模型</b></td>
-                <td><span class="code">/models</span> 上半区</td>
-                <td>全局永久记住（Nova / Flow 网页 NB3 / Vertex 赠金）</td>
-              </tr>
-              <tr>
-                <td><span class="badge b-amber">发剧本前(可选)</span></td>
-                <td><b>角色锚图/画风图</b></td>
-                <td><span class="code">/anchor</span> · <span class="code">/style</span></td>
-                <td>想指定主角长相就先发图；不发则开机自动定妆建锚</td>
-              </tr>
-              <tr>
-                <td><span class="badge b-green">中途随时可切</span></td>
-                <td><b>生视频通道</b></td>
-                <td><span class="code">/gpu</span></td>
-                <td>随时热切 Nova / Colab / AMD / Kaggle，<b>已出首帧与切片 100% 复用</b></td>
-              </tr>
-              <tr>
-                <td><span class="badge b-green">中途随时可切</span></td>
-                <td><b>Google Flow 网页</b></td>
-                <td><span class="code">/flow</span></td>
-                <td>画完首帧后随时点 <span class="code">/flow</span> 接管拍 0 分/5 分/Omni 1080p</td>
-              </tr>
-              <tr>
-                <td><span class="badge b-green">中途随时可切</span></td>
-                <td><b>视频档位 / 引擎</b></td>
-                <td><span class="code">/models</span> · <span class="code">/engine</span></td>
-                <td>提前设最好（对齐镜头秒数）；中途改也会按新模型上限重编提示词</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="grid-2">
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>1. 剧组名</b><span class="badge b-amber">发剧本前先定</span></div>
+            <div>设置：<span class="code">/new</span> 或 <span class="code">/series</span></div>
+            <div class="muted">按剧名隔离角色脸库，不同小说绝不串脸。</div>
+          </div>
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>2. 视觉画风</b><span class="badge b-amber">发剧本前先定</span></div>
+            <div>设置：底部 <b>🎨 可视化选画风 (19套)</b></div>
+            <div class="muted">永久绑定在该剧名下；后台 5 套红果爽剧节奏随剧本自动叠加。</div>
+          </div>
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>3. 生图渠道 / 模型</b><span class="badge b-amber">发剧本前先定</span></div>
+            <div>设置：<span class="code">/models</span> 上半区</div>
+            <div class="muted">全局永久记住（Nova / Flow 网页 NB3 / Vertex 赠金）。</div>
+          </div>
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>4. 角色锚图 / 画风图</b><span class="badge b-amber">发剧本前(可选)</span></div>
+            <div>设置：<span class="code">/anchor</span> · <span class="code">/style</span></div>
+            <div class="muted">想指定主角长相就先发图；不发则开机自动定妆建锚。</div>
+          </div>
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>5. 生视频通道</b><span class="badge b-green">中途随时可切</span></div>
+            <div>设置：<span class="code">/gpu</span></div>
+            <div class="muted">随时热切 Nova / Colab / AMD / Kaggle，已出首帧与切片 100% 复用。</div>
+          </div>
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>6. Google Flow 网页</b><span class="badge b-green">中途随时可切</span></div>
+            <div>设置：<span class="code">/flow</span></div>
+            <div class="muted">画完首帧后随时点 /flow 接管拍 0 分 / 5 分 / Omni 1080p。</div>
+          </div>
+          <div class="cmd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b>7. 视频档位 / Colab 引擎</b><span class="badge b-green">中途随时可切</span></div>
+            <div>设置：<span class="code">/models</span> 下半区 · <span class="code">/engine</span></div>
+            <div class="muted">提前设最好（对齐镜头秒数）；中途改也会按新模型上限重编提示词。</div>
+          </div>
         </div>
       </div>
 
