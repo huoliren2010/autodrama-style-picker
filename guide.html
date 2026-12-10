@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Auto-Drama 全自动 AI 短剧 · 在线交互教程与通道全景</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #172334;
+    --surface-2: #1f2f45;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #2563eb;
+    --purple: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --border: rgba(148, 163, 184, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", sans-serif;
+    line-height: 1.55;
+    font-size: 14px;
+    min-height: 100vh;
+    overscroll-behavior-y: contain;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 12px 14px 10px;
+  }
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .head-title { font-size: 16px; font-weight: 800; line-height: 1.25; }
+  .head-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .pill-link {
+    flex-shrink: 0;
+    text-decoration: none;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .ntab {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ntab.active {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 14px calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .b-cyan { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.12); }
+  .b-green { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12); }
+  .b-amber { color: #fcd34d; border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.12); }
+  .b-purple { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4); background: rgba(167, 139, 250, 0.12); }
+  .b-red { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.12); }
+
+  .route-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .rpill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .rpill.active {
+    background: var(--accent);
+    color: #0b1220;
+    border-color: var(--accent);
+  }
+  .banner {
+    background: var(--surface-2);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .step-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #0b1220;
+    background: var(--accent);
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+  @media (max-width: 760px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .grid-4 { grid-template-columns: 1fr; }
+  }
+  .node {
+    text-align: left;
+    width: 100%;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+    color: var(--text);
+    cursor: pointer;
+    transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .node:active { transform: scale(0.99); }
+  .node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .node-name { font-size: 13.5px; font-weight: 800; }
+  .node-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .node-foot {
+    margin-top: auto;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .node.dim { opacity: 0.24; filter: grayscale(0.45); }
+  .node.lit { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
+  .node.sel { border-color: var(--purple); box-shadow: 0 0 0 2.5px rgba(167, 139, 250, 0.35); }
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 4px 0 8px;
+    text-align: center;
+  }
+  .drive-box {
+    border: 2px dashed rgba(56, 189, 248, 0.45);
+    background: rgba(23, 35, 52, 0.9);
+  }
+  .dir-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+  }
+  .dir-chip b { display: block; color: var(--text); font-size: 12px; }
+  .dir-chip span { color: var(--muted); }
+  .detail-box {
+    background: #142235;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 720px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail-cell {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  .detail-cell .k { color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+  .detail-cell .v { font-weight: 700; color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: #7dd3fc; font-weight: 800; background: rgba(31, 47, 69, 0.7); white-space: nowrap; }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  .code {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: #0b1322;
+    color: #7dd3fc;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  pre {
+    background: #0b1322;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.65;
+    margin-top: 8px;
+  }
+  .step-list { display: flex; flex-direction: column; gap: 9px; }
+  .sitem {
+    display: flex;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .snum {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .cmd-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .faq details {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+  }
+  .faq summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13.5px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .faq summary::after { content: "▾"; color: var(--accent); font-size: 14px; }
+  .faq details[open] summary::after { content: "▴"; }
+  .faq details p { margin-top: 8px; font-size: 12.5px; color: #cbd5e1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="top-inner">
+      <div class="head-row">
+        <div>
+          <div class="head-title">Auto-Drama 全自动短剧 · 完整图文教程</div>
+          <div class="head-sub">白话交互流程图 · 19 套纯视觉画风 · 4 大出片通道随时切</div>
+        </div>
+        <a class="pill-link" href="./">🎨 19套画风墙</a>
+      </div>
+      <div class="nav-tabs" id="mainTabs">
+        <button type="button" class="ntab active" data-tab="flow">🗺️ 通道流程图</button>
+        <button type="button" class="ntab" data-tab="start">🚀 开拍前必看</button>
+        <button type="button" class="ntab" data-tab="switch">🔄 切通道与精修</button>
+        <button type="button" class="ntab" data-tab="cmds">⌨️ 指令速查</button>
+        <button type="button" class="ntab" data-tab="ops">🛡️ 防扣费与维护</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="section active" id="tab-flow">
+      <div class="card">
+        <div class="card-title">
+          <span>点下方按钮，一键高亮你想看的那条出片路线</span>
+          <span class="badge b-cyan">点任意卡片看下方白话详解</span>
+        </div>
+        <div class="route-pills" id="routePills"></div>
+        <div class="banner" id="routeBanner"></div>
+      </div>
+
+      <div id="cloudFlowBoard">
+        <div class="card">
+          <div class="step-hd">
+            <div style="font-weight:800;font-size:14.5px;"><span class="step-num">1</span>第一步 · 手机下单 & 选画风</div>
+            <span class="muted">手机 Telegram + GitHub Pages</span>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="node" data-node="entry_tg">
+              <div class="node-top"><span class="node-name">📱 发剧本 / 追热点</span><span class="badge">入口</span></div>
+              <div class="node-desc">发文字、小说文件(.txt/.docx/.pdf)、带附言参考图，或每天 08:30 回复 1~10 拍热点。</div>
+            </button>
+            <button type="button" class="node" data-node="entry_miniapp">
+              <div class="node-top"><span class="node-name">🎨 19 套画风卡片墙</span><span class="badge b-green">0 流量</span></div>
+              <div class="node-desc">底部按钮秒开封面墙（2 列瀑布流 / 1 列列表），选中一键永久锁给当前剧组。</div>
+            </button>
+            <button type="button" class="node" data-node="entry_decouple">
+              <div class="node-top"><span class="node-name">🧩 画风 × 爽剧节奏解耦</span><span class="badge b-purple">自动叠加</span></div>
+              <div class="node-desc">你只选画面长相（UE5 3D / 熊猫头 / 亚洲真人等），后台自动叠加修仙/高武/末日等 5 套分镜公式。</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="arrow-row">↓ 剧本 + 画风送进云端小主机，并发筹备 4~5 分钟（全局纯英文 EN）</div>
+
+        <div class="card">
+          <div class="step-hd">
+            <div style="font-weight:800;font-size:14.5px;"><span class="step-num" style="background:var(--purple);">2</span>第二步 · 写分镜 + 画 2K 首帧 + 英文配音</div>
+            <span class="muted">Vertex AI + 3 选 1 生图引擎</span>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="node" data-node="s1_director">
+              <div class="node-top"><span class="node-name">✍️ 双轮导演 & 锁脸定妆</span><span class="badge">4~16 镜</span></div>
+              <div class="node-desc">先补齐单人定妆照和 16:9 全员身高比例图，再拆镜并按模型字数上限扩写到 85%~90%。</div>
+            </button>
+            <button type="button" class="node" data-node="s1_image">
+              <div class="node-top"><span class="node-name">🖼️ 3 大生图通道 + 8 项质检</span><span class="badge b-cyan">/models 切</span></div>
+              <div class="node-desc">① Nova 多模型(默认) ② Flow 网页 NB3 ③ Vertex 赠金；每张过 AI 眼检防多手、串脸、兽脸退化。</div>
+            </button>
+            <button type="button" class="node" data-node="s1_tts">
+              <div class="node-top"><span class="node-name">🎙️ 4 路并发英文配音</span><span class="badge">并行加速</span></div>
+              <div class="node-desc">与画图同步跑，只读纯净英文台词，绝不把英文导演说明念进配音里。</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="arrow-row">↓ 每完成一张图、一段音、一镜视频，立刻存入个人网盘</div>
+
+        <button type="button" class="card drive-box node" data-node="hub_drive" style="margin-bottom:12px;">
+          <div class="node-top" style="width:100%;margin-bottom:6px;flex-wrap:wrap;">
+            <span class="node-name" style="font-size:14.5px;">☁️ 中央仓库：个人 Google Drive（AutoDramaSystem/）</span>
+            <span class="badge b-green">♻️ 随时停机 / 切通道 100% 复用断点</span>
+          </div>
+          <div class="grid-6" style="width:100%;">
+            <div class="dir-chip"><b>01_tasks</b><span>分镜与提示词</span></div>
+            <div class="dir-chip"><b>02_characters</b><span>各剧锁脸锚图</span></div>
+            <div class="dir-chip"><b>02_keyframes</b><span>过检 2K 首帧</span></div>
+            <div class="dir-chip"><b>03_audio</b><span>英文情绪配音</span></div>
+            <div class="dir-chip"><b style="color:var(--accent);">03_clips</b><span>逐镜视频切片</span></div>
+            <div class="dir-chip"><b>05_final_output</b><span>1080p 成片</span></div>
+          </div>
+        </button>
+
+        <div class="arrow-row">↓ 首帧图就绪后，4 条「生视频」通道随时可切（发 /gpu 或 /flow）</div>
+
+        <div class="card">
+          <div class="step-hd">
+            <div style="font-weight:800;font-size:14.5px;"><span class="step-num" style="background:var(--amber);">3</span>第三步 · 四大「生视频」出片通道（核心分流口）</div>
+            <span class="muted">每拍好 1 镜即存 03_clips/，缺哪镜拍哪镜</span>
+          </div>
+          <div class="grid-4">
+            <button type="button" class="node" data-node="ch_nova">
+              <div class="node-top"><span class="node-name">✨ 通道 A · Nova API</span><span class="badge b-cyan">默认</span></div>
+              <div style="font-size:12px;font-weight:700;">免抢卡 · 3 路并发 · 24h 全托管</div>
+              <div class="node-desc">说话用 Seedance/H3 原生开口，动作 Kling，过场 Vidu；也支持 0 积分 Nova 2.2 档。</div>
+              <div class="node-foot"><span>/gpu nova</span><span>上限 3万分/天</span></div>
+            </button>
+            <button type="button" class="node" data-node="ch_colab">
+              <div class="node-top"><span class="node-name">🚀 通道 B · Colab GPU</span><span class="badge b-purple">热机直连</span></div>
+              <div style="font-size:12px;font-weight:700;">每日 10:00 定时抢高配卡保活 8h</div>
+              <div class="node-desc">优先 G4/H100/A100 跑 pi-H3 1.5 原生音画（备选 Wan2.2）；触 20 CU 自动关停防超扣。</div>
+              <div class="node-foot"><span>/gpu colab</span><span>0 秒免排队</span></div>
+            </button>
+            <button type="button" class="node" data-node="ch_amd_kag">
+              <div class="node-top"><span class="node-name">🔥 通道 C · AMD/Kaggle</span><span class="badge b-amber">协防/免费</span></div>
+              <div style="font-size:12px;font-weight:700;">错峰竞速 + 双卡左右合围</div>
+              <div class="node-desc">Colab 抢到小卡 L4 自动拉 AMD 48GB 倒着拍合围（52 分钟必删）；Kaggle 每周 30h 免费手动切。</div>
+              <div class="node-foot"><span>/gpu amd·kaggle</span><span>52m 防多扣</span></div>
+            </button>
+            <button type="button" class="node" data-node="ch_flow">
+              <div class="node-top"><span class="node-name">🎬 通道 D · Google Flow</span><span class="badge b-green">画质最强</span></div>
+              <div style="font-size:12px;font-weight:700;">本机 Mac 后台静默代点网页</div>
+              <div class="node-desc">支持 0 积分低优 / 5 分高速 / Omni 旗舰，免费导出 1080p；二次版权拒单自动转 Nova 救单镜。</div>
+              <div class="node-foot"><span>独立 /flow</span><span>3 路零串镜</span></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="arrow-row">↓ 全集拍齐，自动进入电影级剪辑包装与 AI 终审</div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="step-hd">
+              <div style="font-weight:800;font-size:14px;"><span class="step-num" style="background:var(--red);">4</span>第四步 · 剪辑包装 + AI 终审自愈</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="node" data-node="s3_remix">
+                <div class="node-top"><span class="node-name">🎞️ 自动剪辑 & 商业母带</span><span class="badge">-14 LUFS</span></div>
+                <div class="node-desc">Flow 走本机 Mac 硬件 20~40 秒极速合片；其余走云端无倒放 J/L-Cut + 动作拟音 + BGM 闪避 + 字幕。</div>
+              </button>
+              <button type="button" class="node" data-node="s3_qa">
+                <div class="node-top"><span class="node-name">🔎 540px 全景终审 & 自动重拍坏镜</span><span class="badge b-green">自愈</span></div>
+                <div class="node-desc">比对定妆照查变脸/嘴糊/黑屏：揪出 1~4 坏镜自动删坏镜重拍（好镜秒复用），支持 /fixlip 单镜返修。</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="step-hd">
+              <div style="font-weight:800;font-size:14px;"><span class="step-num" style="background:var(--green);">5</span>第五步 · 手机验收 & 双线发平台</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="node" data-node="s4_relay">
+                <div class="node-top"><span class="node-name">📡 本机代推预览（小主机 0 流量）</span><span class="badge b-green">省额度</span></div>
+                <div class="node-desc">Mac 在线走家庭宽带直接推成片进 Telegram；Mac 休眠自动降级发 Drive 预览直链。</div>
+              </button>
+              <button type="button" class="node" data-node="s4_publish">
+                <div class="node-top"><span class="node-name">🌍 海外直发 + 🇨🇳 国内住宅 IP 静默发</span><span class="badge">防风控</span></div>
+                <div class="node-desc">海外 YT/IG/FB 云端官方 API 秒发；国内抖音/小红书/B站由本机 Mac 网页端走家庭网络静默发。</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="localFlowBoard" class="card hidden">
+        <div class="card-title">
+          <span>💻 路线 5 · 纯本机 Mac 海外漫剧工厂（不经云端 Bot / Drive）</span>
+          <span class="badge b-purple">overseas-drama-factory/</span>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">适合做精品出海竖屏 Shorts 或 16:9 横屏长剧，直接用 Remotion React 渲染高级特效字幕与避脸 RPG 系统弹窗。</p>
+        <div class="grid-4">
+          <button type="button" class="node lit" data-node="loc_script">
+            <div class="node-name">1. 本地剧本 + 19 画风</div>
+            <div class="node-desc">通过 --style 选 19 套画风，支持 --aspect 9:16 竖屏或 16:9 横屏原生出片。</div>
+          </button>
+          <button type="button" class="node lit" data-node="loc_flow">
+            <div class="node-name">2. 单项目跑 Google Flow</div>
+            <div class="node-desc">提交前自动扩写到 85%~90% 满细节，同剧永久复用 1 个 Flow 项目，NB3 生图 + Veo/Omni 出 1080p。</div>
+          </button>
+          <button type="button" class="node lit" data-node="loc_remotion">
+            <div class="node-name">3. Remotion 特效剪辑</div>
+            <div class="node-desc">Whisper 毫秒词对齐 + cinema/subtle/hormozi 三档字幕 + 避脸全息系统弹窗。</div>
+          </button>
+          <button type="button" class="node lit" data-node="loc_compliance">
+            <div class="node-name">4. 5 重出海合规闸门</div>
+            <div class="node-desc">自动查品牌商标/名人/COPPA 儿童向风险、配 16:9 封面，安全直发 YouTube/TikTok。</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-box" id="detailBox">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <span class="badge b-cyan">模块白话详解</span>
+            <strong id="dTitle" style="font-size:14.5px;"></strong>
+          </div>
+          <span id="dWhere" class="muted"></span>
+        </div>
+        <p id="dBody" style="font-size:13px;color:#e2e8f0;"></p>
+        <div class="detail-grid" id="dMeta"></div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-start">
+      <div class="card">
+        <div class="card-title">
+          <span>✅ 开拍前哪些必须先设？哪些随时能改？</span>
+          <span class="badge b-green">所有配置永久保存 · 不用每集重设</span>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">如果和上一集配置相同，直接发剧本就行；只有换剧组、换画风或换生图引擎时才需提前调一次。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>阶段</th><th>配置项</th><th>怎么设</th><th>记忆方式与说明</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge b-amber">发剧本前先定</span></td>
+                <td><b>剧组名</b></td>
+                <td><span class="code">/new</span> 或 <span class="code">/series</span></td>
+                <td>按剧名隔离角色脸库，不同小说绝不串脸</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-amber">发剧本前先定</span></td>
+                <td><b>视觉画风</b></td>
+                <td>底部 <b>🎨 可视化选画风</b></td>
+                <td><b>永久绑定在该剧名下</b>；后台 5 套红果爽剧节奏随剧本自动叠加</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-amber">发剧本前先定</span></td>
+                <td><b>生图渠道/模型</b></td>
+                <td><span class="code">/models</span> 上半区</td>
+                <td>全局永久记住（Nova / Flow 网页 NB3 / Vertex 赠金）</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-amber">发剧本前(可选)</span></td>
+                <td><b>角色锚图/画风图</b></td>
+                <td><span class="code">/anchor</span> · <span class="code">/style</span></td>
+                <td>想指定主角长相就先发图；不发则开机自动定妆建锚</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-green">中途随时可切</span></td>
+                <td><b>生视频通道</b></td>
+                <td><span class="code">/gpu</span></td>
+                <td>随时热切 Nova / Colab / AMD / Kaggle，<b>已出首帧与切片 100% 复用</b></td>
+              </tr>
+              <tr>
+                <td><span class="badge b-green">中途随时可切</span></td>
+                <td><b>Google Flow 网页</b></td>
+                <td><span class="code">/flow</span></td>
+                <td>画完首帧后随时点 <span class="code">/flow</span> 接管拍 0 分/5 分/Omni 1080p</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-green">中途随时可切</span></td>
+                <td><b>视频档位 / 引擎</b></td>
+                <td><span class="code">/models</span> · <span class="code">/engine</span></td>
+                <td>提前设最好（对齐镜头秒数）；中途改也会按新模型上限重编提示词</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚡ 懒人开机 3 步口诀</span></div>
+        <div class="step-list">
+          <div class="sitem"><div class="snum">1</div><div><b>看一眼确认（1 秒）</b>：发 <span class="code">/project</span> 看一眼当前「剧组名 + 绑定画风 + 默认通道」对不对；想换画风直接点底部 <b>🎨 可视化选画风</b>。</div></div>
+          <div class="sitem"><div class="snum">2</div><div><b>有变动才点模型/通道</b>：平时直接跳过；想切生图引擎或视频通道时进 <span class="code">/models</span> 或 <span class="code">/gpu</span> 点一下。</div></div>
+          <div class="sitem"><div class="snum">3</div><div><b>直接发剧本开拍</b>：发文字、丢 <span class="code">.txt/.docx/.pdf</span> 文件，或 <span class="code">/trends</span> 回数字 <span class="code">1~10</span> 即可全自动出片。</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🏆 3 套推荐黄金配置组合</span></div>
+        <div class="grid-3">
+          <div class="node" style="cursor:default;">
+            <div class="node-top"><span class="node-name">组合 A · 极致省钱 1080p</span><span class="badge b-green">0 积分</span></div>
+            <div class="node-desc">Mac 开机时首选：<span class="code">/models</span> 生图选 <b>Flow 网页 NB3</b> → 首帧画完后停云端排队，发 <span class="code">/flow</span> 点 <b>0积分 1080p (Veo3.1低优)</b> 或 <b>高潮Omni+余镜0分</b>，拍齐 Mac 30 秒极速合片。</div>
+          </div>
+          <div class="node" style="cursor:default;">
+            <div class="node-top"><span class="node-name">组合 B · 手机全托管极速</span><span class="badge b-cyan">免开电脑</span></div>
+            <div class="node-desc">出门在外首选：<span class="code">/models</span> 生图选 <b>Nova 多模型</b>，视频选 <b>智能混排</b>（或 <b>0积分 Nova 2.2</b>）→ <span class="code">/gpu</span> 设默认 <b>Nova</b>。手机随手发故事，几分钟直接收成片。</div>
+          </div>
+          <div class="node" style="cursor:default;">
+            <div class="node-top"><span class="node-name">组合 C · Flow 锁脸 + 云端拍</span><span class="badge b-purple">混搭最稳</span></div>
+            <div class="node-desc"><span class="code">/models</span> 生图选 <b>Flow 网页 NB3</b>（最多 14 图参考锁脸最稳），<span class="code">/gpu</span> 默认 <b>Nova</b> 或 <b>Colab 热机</b>，画完首帧无缝交给云端自动拍视频。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📚 长篇小说连载标准 4 步（开新书只做 1 次前 3 步）</span></div>
+        <div class="step-list">
+          <div class="sitem"><div class="snum">1</div><div>点底部 <b>🎬 开新剧 / 切剧组</b>（<span class="code">/new</span>）→ 建独立剧名，彻底隔离角色定妆库。</div></div>
+          <div class="sitem"><div class="snum">2</div><div>点 <b>🎨 可视化选画风</b> 从 19 套零重复封面墙锁死全书画风（严肃文学/悬疑选 <b>小说原风 35mm</b> 关闭爽漫特效）。</div></div>
+          <div class="sitem"><div class="snum">3</div><div>定主角长相：最省事点 <b>直接发小说开拍</b>（第 1 集自动定妆并全书复用）；也可先出 4K 角色板或发图附言 <span class="code">/anchor 角色名</span>。</div></div>
+          <div class="sitem"><div class="snum">4</div><div>连续发第 1 章 → 验收成片 → 发第 2 章 → 自动沿用同批主角脸和画风继续拍。</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-switch">
+      <div class="card">
+        <div class="card-title"><span>🖼️ 高频必会：图片画好后，怎么切换通道生视频？</span></div>
+        <p class="muted" style="margin-bottom:10px;">只要 Bot 发出了「2K 首帧相册」，图片和配音已永久存在 Google Drive，下面任意切换都<b>绝不重画图片</b>：</p>
+        <div class="grid-2">
+          <div class="node" style="cursor:default;">
+            <div class="node-top"><span class="node-name">切去 Nova API 或 Colab / AMD 云显卡</span><span class="badge b-cyan">/gpu 热切</span></div>
+            <div class="node-desc">
+              1. 发 <span class="code">/gpu</span>（或点进度卡片上的 <b>换算力通道</b>）。<br/>
+              2. 点 <b>⚡ 热切 → Nova</b> 或 <b>⚡ 热切 → Colab</b>。<br/>
+              3. 旧排队秒停，已拍好的镜头 100% 复用，新通道只补缺口镜头并合成。<br/>
+              <span style="color:#fcd34d;">区分：⚡ 热切 = 立刻切当前集；📌 设默认 = 只改下一集默认。</span>
+            </div>
+          </div>
+          <div class="node" style="cursor:default;">
+            <div class="node-top"><span class="node-name">切去 Google Flow 网页（0分/5分/Omni 1080p）</span><span class="badge b-green">/flow</span></div>
+            <div class="node-desc">
+              1. 若云端正在拍，先点 <b>🛑 停止当前任务</b>（画好的图片 100% 保留）。<br/>
+              2. 发 <span class="code">/flow</span> 确认本机显示 <b>🟢 在线静默待命</b>。<br/>
+              3. 点 <b>🆓 全集 0积分 1080p</b>、<b>🧠 省分混排</b>、<b>⚡ 5分快速</b> 或 <b>💎 Omni 旗舰</b>；只重拍某几镜直接发 <span class="code">/flow 3,7</span>。<br/>
+              4. 遇版权拒单自动降敏重试，二次仍拒自动转 Nova 单镜补拍，拍齐本机 30 秒极速合片！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🛑 随时喊停 & 6 种断点恢复（/stop 与 /resume）</span></div>
+        <div class="step-list">
+          <div class="sitem"><div class="snum">停</div><div>点底部 <b>🛑 停止 / 断点续做</b>（<span class="code">/stop</span>）：弹出二次确认并告诉你当前是 0 扣费排队还是正在计费运行，确认后秒停并保存进度。</div></div>
+          <div class="sitem"><div class="snum">续</div><div>发 <span class="code">/resume</span> 可 6 选 1：<b>从断点接着跑</b>（最常用最省）/ <b>仅重拍视频</b> / <b>重画首帧</b> / <b>重做定妆</b> / <b>重配语音</b> / <b>推翻重头拍</b>，只重做不满意的那一环。</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔧 成片只有 1~2 个坏镜？千万别整集重拍！</span></div>
+        <p class="muted" style="margin-bottom:8px;">点成片消息下方 <b>🛠️ 不满意？单镜重拍 / 换BGM / 翻拍</b> 展开二级精修台：</p>
+        <div class="grid-2">
+          <div class="cmd-card"><div><span class="code">/fixlip</span> <b>单镜重拍 / 修嘴型</b></div><div class="muted">锁死其余 N-1 个好镜不动，仅针对那 1 镜用 Nova / S2V / LatentSync / MuseTalk 返修，或 10 秒 0 成本退回纯净原片去糊。</div></div>
+          <div class="cmd-card"><div><span class="code">/flow 3,7</span> <b>Flow 精修指定镜</b></div><div class="muted">把第 3、7 镜交给本机 Flow 网页重拍 1080p，拍完自动无缝重新拼出全片。</div></div>
+          <div class="cmd-card"><div><span class="code">/remix 3</span> <b>传自己的 MP4 替镜</b></div><div class="muted">把你自己做的视频发进聊天框，附言写 <span class="code">/remix 3</span>，0 积分 15 秒秒换第 3 镜重拼成片。</div></div>
+          <div class="cmd-card"><div><b>🎵 换配乐重混</b></div><div class="muted">画面完全不动，0 积分 0 显卡 15 秒换一套背景音乐重新混音导出。</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎨 19 套零重复纯视觉画风 × 5 套后台爽剧节奏</span>
+          <a class="pill-link" href="./">打开 19 套封面墙 →</a>
+        </div>
+        <div class="grid-2">
+          <div class="cmd-card"><b>次世代 3D（6 套）</b><div class="muted">UE5 唯美 3D · 白蛇院线纯 3D · 国风烟火写实 3D · 欧美 AAA 暗黑 CG · 3D 油画厚涂 · 院线现代光滑 3D</div></div>
+          <div class="cmd-card"><b>2D 动漫与厚涂（5 套）</b><div class="muted">日漫 2D 热血 · 韩漫唯美厚涂 · 2.5D 古风国漫 · 90 年代复古胶片日漫 · 美式暗黑硬派漫</div></div>
+          <div class="cmd-card"><b>停格与沙雕（5 套）</b><div class="muted">2D 熊猫头沙雕动画 · 定格黏土微缩 · 潮流盲盒 Q 版 3D · 第一人称监控 3D · 哥特暗黑木偶</div></div>
+          <div class="cmd-card"><b>电影写实真人（3 套）</b><div class="muted">亚洲现代写实真人短剧 · 好莱坞欧美电影真人 · 小说原风 35mm 克制电影（自动关爽剧包）</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-cmds">
+      <div class="card">
+        <div class="card-title">
+          <span>⌨️ Telegram 全部按钮与指令速查</span>
+          <span class="badge b-cyan">支持实时关键词搜索</span>
+        </div>
+        <input id="cmdSearch" class="search-input" type="search" placeholder="输入关键词搜索指令，例如：画风、流量、停机、热机、Flow、余额、重拍..." />
+        <div id="cmdList" class="grid-2"></div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-ops">
+      <div class="card">
+        <div class="card-title"><span>🛡️ 三大防扣费 & 零流量安全护城河</span></div>
+        <div class="grid-3">
+          <div class="cmd-card">
+            <b style="color:var(--red);">1. GCP $1 实付物理急停</b>
+            <div class="muted">小主机为永久免费规格，绑定 $1 实付预算与免费消息告警：赠金耗尽且实付达 $0.90 时自动物理关闭付费接口；随时可用 <span class="code">/stop_paid</span> 急停。</div>
+          </div>
+          <div class="cmd-card">
+            <b style="color:var(--green);">2. 小主机 0 字节媒体流量</b>
+            <div class="muted">19 套画风封面与本教程走 GitHub Pages；成片和首帧预览经网盘由本机 Mac 家庭宽带代发（离线自动降级发 Drive 链接），稳守每月 200 GiB 免费额度。</div>
+          </div>
+          <div class="cmd-card">
+            <b style="color:var(--accent);">3. 算力防偷跑看门狗</b>
+            <div class="muted">Nova 每日 30,000 分硬上限；Colab 热机每 5 分钟核查余量，触及 20 CU 或不够剩余保活时长立即自动关机；AMD 52 分钟准时删机防多扣第 2 小时。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>💻 本机 Mac Google Flow 后台静默服务维护（平时不用管）</span></div>
+        <p class="muted">平时 Mac 开机即自动静默待命（无浏览器弹窗打扰）。仅在 Telegram 提示 Cookie 过期或需检查状态时，在工程目录终端执行：</p>
+        <pre># 1. 查看本机 Flow 后台服务是否在线与最近日志
+./deployment/run_local_flow_worker.sh --status
+
+# 2. 收到「Google Flow 需要人工登录」提醒时，弹一次浏览器登录完关闭即自动恢复静默
+./deployment/run_local_flow_worker.sh --login
+
+# 3. 更新配置后重新安装开机自启静默服务
+./deployment/run_local_flow_worker.sh --install-service
+
+# 4. 临时停止本机后台 Flow 服务
+./deployment/run_local_flow_worker.sh --stop-service</pre>
+      </div>
+
+      <div class="card faq">
+        <div class="card-title"><span>❓ 高频常见问题 FAQ</span></div>
+        <details open>
+          <summary>Mac 关机或出门没带电脑，手机发剧本还能全自动拍吗？</summary>
+          <p>完全可以！只要默认通道选了 <b>Nova API</b> 或 <b>Colab / AMD 云显卡</b>，剧本、生图、配音、生视频、合片全在云端自动跑完。若当时选了 Flow 网页生图，Mac 离线超 3 分钟会自动回落 Nova/Vertex 不会卡死；成片预览会自动降级发 Google Drive 直链给你看。</p>
+        </details>
+        <details>
+          <summary>为什么以前有些红果剧看着像 2.5D，现在归到了纯 3D 或真人？</summary>
+          <p>因为很多爆款漫剧的宣传封面和正片画风完全不同。我们对全部 24 部红果原剧正片抽取了 72 帧实拍镜头逐部核验后，彻底把「纯视觉画风（19 套零重复）」和「红果题材分镜节奏（5 套后台自动叠加）」解耦，避免了封面误导和分类重复。</p>
+        </details>
+        <details>
+          <summary>用 Google Flow 拍视频遇到版权/风控拒单怎么办？</summary>
+          <p>完全不用人工盯着！系统内置四层防风控自愈：源头与入队先清洗品牌商标词；若 Flow 仍拒单（约 5 秒止损），第 1 次自动改写降敏重试；若第 2 次仍被拒，自动无感分流至 Nova API 仅补拍那 1 个被拒镜头，其余已拍好镜头完整保留并自动合片交付。</p>
+        </details>
+        <details>
+          <summary>Colab 每天 10:00 定时抢卡会不会把我额度扣光？</summary>
+          <p>不会。系统内置 4 层 CU 守卫：抢卡前按各卡 8 小时预估消耗 + 20 CU 安全底线过滤超预算档位；抢后复核实际速率；保活期间每 5 分钟巡检余量，一旦触及 20 CU、余额不足以覆盖剩余窗口或连续 3 次查余额失败，都会立刻自动关停释放热机；到期前 5 分钟还会发按钮由你决定续 30 分钟还是立刻关。</p>
+        </details>
+        <details>
+          <summary>底部中文菜单不见了怎么找回来？</summary>
+          <p>在 Telegram 聊天框直接发 <span class="code">/menu</span> 或 <span class="code">/start</span>，底部常驻菜单（含顶行「🎨 可视化选画风」和「📘 完整图文教程」按钮）立刻恢复。</p>
+        </details>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  try { tg.setHeaderColor("#0f172a"); tg.setBackgroundColor("#0f172a"); } catch (e) {}
+}
+
+function haptic() {
+  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (e) {}
+}
+
+const ROUTES = [
+  {
+    id: "all",
+    label: "🌟 全部总览",
+    mode: "cloud",
+    banner: "手机发剧本 → 云端自动写分镜/画首帧/配英文音 → 存 Google Drive → 4 条生视频通道任选 → 自动剪辑质检发平台。",
+    cost: "按所选通道计费（支持 0 元路线）",
+    nodes: ["entry_tg", "entry_miniapp", "entry_decouple", "s1_director", "s1_image", "s1_tts", "hub_drive", "ch_nova", "ch_colab", "ch_amd_kag", "ch_flow", "s3_remix", "s3_qa", "s4_relay", "s4_publish"]
+  },
+  {
+    id: "nova",
+    label: "✨ 路线1 · Nova API (默认)",
+    mode: "cloud",
+    banner: "最省心主力线：不抢显卡、Mac 关机也能 24h 全自动拍完！生图生视频直连 Nova 3 路并发，说话镜原生开口。",
+    cost: "扣 Nova 积分（每日硬锁 3 万分，可开 0 积分 Nova 2.2 档）",
+    nodes: ["entry_tg", "entry_miniapp", "entry_decouple", "s1_director", "s1_image", "s1_tts", "hub_drive", "ch_nova", "s3_remix", "s3_qa", "s4_relay", "s4_publish"]
+  },
+  {
+    id: "gpu",
+    label: "🚀 路线2 · Colab / AMD / Kaggle",
+    mode: "cloud",
+    banner: "云端显卡池线：每天 10:00 自动抢 Colab 高配卡保活 8h，0 秒开拍 pi-H3 1.5 原生音画；小卡 L4 自动拉 AMD 48GB 双卡左右包抄。",
+    cost: "Colab CU（触 20 CU 强停）/ AMD（52m 必删）/ Kaggle 每周 30h 免费",
+    nodes: ["entry_tg", "entry_miniapp", "entry_decouple", "s1_director", "s1_image", "s1_tts", "hub_drive", "ch_colab", "ch_amd_kag", "s3_remix", "s3_qa", "s4_relay", "s4_publish"]
+  },
+  {
+    id: "flow",
+    label: "🎬 路线3 · Google Flow (0分/高画质)",
+    mode: "cloud",
+    banner: "最强画质线：本机 Mac 后台静默跑 Veo 3.1（支持 0 积分低优 / 5 分高速）或 Omni 旗舰，免费升 1080p，二次拒单自动转 Nova 救单镜，拍齐本机 30 秒极速合片！",
+    cost: "Google AI Ultra 网页积分（低优模式 0 积分出 1080p）",
+    nodes: ["entry_tg", "entry_miniapp", "entry_decouple", "s1_director", "s1_image", "s1_tts", "hub_drive", "ch_flow", "ch_nova", "s3_remix", "s3_qa", "s4_relay", "s4_publish"]
+  },
+  {
+    id: "resume",
+    label: "🔄 场景4 · 有图切通道 / 补拍坏镜",
+    mode: "cloud",
+    banner: "第 2 步画好的 2K 首帧和配音已存在 Google Drive。随时发 /gpu 或 /flow 切换，直接跳过前两步，只把 03_clips 缺口镜头补拍完就行！",
+    cost: "前面已花时间与积分 0 浪费，100% 断点复用",
+    nodes: ["hub_drive", "ch_nova", "ch_colab", "ch_amd_kag", "ch_flow", "s3_remix", "s3_qa"]
+  },
+  {
+    id: "local",
+    label: "💻 路线5 · 纯本机 Mac 海外工厂",
+    mode: "local",
+    banner: "完全不走云端 Bot 和 Drive：直接在本机 Mac 跑脚本 + Flow + Remotion React 电影特效剪辑（9:16/16:9 双支持 + 避脸系统弹窗 + 5 重合规闸门）。",
+    cost: "仅消耗本机 Google Flow 网页积分，0 云端占用",
+    nodes: ["loc_script", "loc_flow", "loc_remotion", "loc_compliance"]
+  }
+];
+
+const DETAILS = {
+  entry_tg: {
+    title: "📱 手机 Telegram 总控台",
+    where: "手机 Telegram + 免费云端小主机",
+    body: "日常唯一要打交道的遥控器。发文字梗概、整本小说文件、带剧情附言的参考图，或每天 08:30 回复 1~10 直接拍热点。每个面板底部都有 ❓ 按钮逐个白话说明。",
+    cost: "完全免费",
+    cmd: "/new 开新剧 · /trends 看热点 · /progress 查进度",
+    fallback: "任意阶段发 /stop 秒停并保留网盘断点"
+  },
+  entry_miniapp: {
+    title: "🎨 19 套零重复纯视觉画风卡片墙",
+    where: "GitHub Pages CDN（免 Premium）",
+    body: "从底部按钮秒开，支持 2 列瀑布流与 1 列左侧满高缩略图列表切换。全部 19 套画风按 24 部红果正片实帧核验去重，含最新补齐的国风烟火写实 3D、2D 熊猫头沙雕与亚洲现代写实真人。",
+    cost: "0 元 · 小主机 0 字节出站流量",
+    cmd: "点底部「🎨 可视化选画风」或从 /new /project /gallery 顶部打开",
+    fallback: "兼容原有文字按钮与 /gallery 相册"
+  },
+  entry_decouple: {
+    title: "🧩 纯视觉画风 × 后台爽剧节奏解耦",
+    where: "云端导演技能加载引擎",
+    body: "画风只管画面长相（19 套互不重叠），修仙返还、高武叠伤、末日囤货、朝堂迪化、神祇异形 5 套爽剧公式退居后台按剧本自动叠加。选「小说原风 35mm」自动彻底关闭爽剧套路。",
+    cost: "0 额外费用",
+    cmd: "自动触发，无需手动管理",
+    fallback: "旧剧组的历史绑定自动映射至对应真实画风"
+  },
+  s1_director: {
+    title: "✍️ 双轮导演编剧 + 角色身高锁 + 85%~90% 动态扩写",
+    where: "云端 Vertex AI",
+    body: "先补齐角色单人定妆照和 16:9 全员身高比例总图防串脸，再分两轮拆出 4~16 镜连贯剧本（锁死场级光影、手部道具朝向与前后镜因果交接）；发单前按目标模型真实字数上限动态扩写到 85%~90% 满细节。",
+    cost: "优先扣 GCP 新手赠金 / 每月抵扣金",
+    cmd: "/series 切剧组 · /cast 出 4K 全员设定板",
+    fallback: "限流时自动切 AI Studio 免费层多模型容灾"
+  },
+  s1_image: {
+    title: "🖼️ 3 大生图通道 + 8 项 Vision 视觉质检",
+    where: "Nova API / 本机 Flow NB3 / Vertex AI",
+    body: "3 路并发生成 2K 首帧，每张必过 Gemini Vision 8 项审查（多手、分屏、幽灵手、乱码文字、人数服饰比例、6B 防兽脸人类化、同场光影、180° 视线）。连查 3 轮不过第 4 轮自动降维聚焦主角保底。",
+    cost: "按 /models 所选引擎计费",
+    cmd: "/models 一键切换生图引擎与 NB3 优先策略",
+    fallback: "Flow 离线退 Nova，Nova 异常退 Vertex"
+  },
+  s1_tts: {
+    title: "🎙️ 4 路并发纯净英文情绪配音",
+    where: "云端 Vertex AI",
+    body: "与首帧生图双线并行跑，全局统一纯英文（EN Only）提速 66%。发给配音接口的内容仅含纯净逐字台词，杜绝把英文镜头提示念出来。",
+    cost: "扣 Vertex 赠金（每日上限 3000 条）",
+    cmd: "立项自动并发执行",
+    fallback: "原生音画模型（Seedance / pi-H3 / Flow）优先保留原生人声"
+  },
+  hub_drive: {
+    title: "☁️ 中央中转仓库：个人 Google Drive",
+    where: "个人 Google Drive（内网直传免出站费）",
+    body: "所有通道共用的中枢硬盘。分镜、角色锚图、首帧、配音、逐镜视频切片按镜号实时独立归档，所以无论中途 /stop、/gpu 切卡还是 /flow 补拍，已做好的部分 100% 直接复用。",
+    cost: "使用个人网盘空间，Google 内网传输免费",
+    cmd: "/resume 查看已存档与缺失待补拍镜号区间",
+    fallback: "服务重启自动检测并恢复未完成队列"
+  },
+  ch_nova: {
+    title: "✨ 通道 A · Nova 多模型直出 API（默认主力）",
+    where: "云端直连第三方 API（3 路并发）",
+    body: "最省心主力通道：免抢卡、不依赖 Mac 开机。默认 smart 智能混排：说话镜 Seedance 2.0 / MiniMax H3 2K 原生开口，动作镜 Kling 3.0 Pro，过场镜 Vidu Q3 Pro；也可切 0 积分 Nova 2.2 档或锁单模型。",
+    cost: "扣 Nova 积分（每日硬锁 30,000 分上限；Nova 2.2 档 0 积分）",
+    cmd: "/gpu nova · /models 切换视频档位",
+    fallback: "逐镜写收据防重复扣分，生图直用原 OSS 链接 0 流量"
+  },
+  ch_colab: {
+    title: "🚀 通道 B · Colab 无头 GPU（含每日 10:00 定时热机）",
+    where: "Google Colab Pro+ 云端高配卡",
+    body: "每天北京时间 10:00 按 G4(96G) → H100 → A100 → L4 抢卡并保活 8 小时，新任务 0 秒直连开拍！默认跑 pi-H3 1.5 原生音画（失败直报不降质），可用 /engine 切备选 Wan2.2-14B 双桶。",
+    cost: "扣 Colab 计算单元（4 层守卫：触 20 CU 立刻自动关停）",
+    cmd: "/gpu colab · /gpu schedule · /gpu grab · /gpu colab_off",
+    fallback: "小卡 L4 自动拉 AMD 双卡合围；到期前 5 分钟发续期/释放按钮"
+  },
+  ch_amd_kag: {
+    title: "🔥 通道 C · AMD Radeon Cloud (48GB) & Kaggle (免费双卡)",
+    where: "AMD 中国区云卡 / Kaggle T4×2",
+    body: "Colab 满员 2 轮自动并入 AMD 错峰抢卡；Colab 抢到小卡时 AMD 自动从末镜倒拍实现双卡左右包抄，且 52 分钟准时删机防扣第 2 小时。Kaggle 每周 30 小时免费双卡，仅手动 /gpu kaggle 介入。",
+    cost: "AMD 按整小时 1 积分（52m 必删）；Kaggle 每周 30h 永久免费",
+    cmd: "/gpu amd · /gpu amd_off · /reauth_amd · /gpu kaggle",
+    fallback: "遇 409 队列满自动挤队 3 次后切回 Colab"
+  },
+  ch_flow: {
+    title: "🎬 通道 D · 本机 Mac 静默 Google Flow（独立 /flow 面板）",
+    where: "本机 Mac（独立 Chrome Profile 后台静默）",
+    body: "每集自动建 1 个专属 Flow 项目统一收纳定妆、首帧与视频，3 路并发靠提示词指纹零串镜认领，免费导出 1080p。遇版权拒单 5 秒止损：首次自动降敏重试，二次仍拒自动无感切 Nova 仅补拍被拒单镜！",
+    cost: "Google AI Ultra 网页积分（Veo 3.1 低优模式 0 积分出 1080p）",
+    cmd: "/flow（0分 / 省分混排 / 5分快速 / Omni旗舰 / 补拍失败镜）",
+    fallback: "Cookie 过期推提醒 --login；绝不绕过验证码"
+  },
+  s3_remix: {
+    title: "🎞️ 电影级去 AI 剪辑包装",
+    where: "Flow 走本机 Mac 硬件极速合片 / 其余走云端或 GPU",
+    body: "彻底废除倒放回弹：裁非说话镜片头 0.22s 微滞帧、同场 -100ms J/L-Cut、跨场淡化+气声、程序化动作拟音、说话压低 BGM、高安全区英文字幕与 -14 LUFS 响度母带。Flow 通道拍齐由 Mac 20~40 秒硬件合完！",
+    cost: "0 额外费用",
+    cmd: "/remix [镜号] 传自己的 MP4 15 秒秒换单镜重拼",
+    fallback: "本机合片异常自动无缝退回云端后台合片"
+  },
+  s3_qa: {
+    title: "🔎 540px 全景终审 QA & 单次坏镜自动自愈",
+    where: "云端小主机 + Gemini Vision",
+    body: "成片出炉前自动查黑屏、音量，并把每镜中点帧拼成多页全景图与官方角色定妆照 A/B 对比。检出 1~4 坏镜自动删坏镜重拍（好镜秒复用），复检通过再推送。",
+    cost: "极低 Vertex 文本/视觉赠金",
+    cmd: "/fixlip [镜号] 手动单镜重拍或修嘴型",
+    fallback: "每集最多自动自愈 1 次防烧算力"
+  },
+  s4_relay: {
+    title: "📡 小主机 0 字节媒体出站中继",
+    where: "本机 Mac 后台轻量线程（每 4 秒轮询）",
+    body: "所有成片视频、定妆图、首帧相册、音频预览不走 GCP 小主机公网流量，而是经网盘中继由本机 Mac 家庭宽带直推 Telegram；Mac 休眠自动降级发 Drive 预览链接。",
+    cost: "小主机恒定 0 字节媒体流量",
+    cmd: "/balance 查本机中继在线心跳",
+    fallback: "Mac 离线秒级降级纯文字 + Drive 直链"
+  },
+  s4_publish: {
+    title: "🌍 海外直发 & 🇨🇳 国内住宅 IP 防限流静默发",
+    where: "海外：云端官方 API / 国内：本机 Mac 网页端",
+    body: "手机验收成片后点一键发布：YouTube Shorts / IG Reels / FB Reels 由云端直调官方开放 API 秒发；抖音 / 小红书 / B站由本机 Mac 走家里宽带操作网页创作者中心静默发布，避免机房 IP 限流。",
+    cost: "官方免费 API + 家庭宽带",
+    cmd: "成片验收消息底部「一键发布」按钮",
+    fallback: "支持分地区、分平台单独投放，带防连点锁"
+  },
+  loc_script: {
+    title: "1. 纯本机剧本 + 19 套画风",
+    where: "本机 Mac (overseas-drama-factory/)",
+    body: "不走云端 Bot 和 Google Drive，本地 --style 选 19 套画风，支持 --aspect 9:16 竖屏与 16:9 横屏原生出片。",
+    cost: "0 云端费用",
+    cmd: "--style ue5_3d --aspect 9:16",
+    fallback: "与云端共用同一套 19 风格视觉词库"
+  },
+  loc_flow: {
+    title: "2. 单项目复用 Google Flow（85%~90% 扩写）",
+    where: "本机 Mac Chrome + Google Flow",
+    body: "同一剧集持久化复用 1 个命名 Flow 项目，提交前自动扩写到 85%~90% 并硬熔断防超限（NB3<=4700 / Veo<=3760）。",
+    cost: "Google AI Ultra 网页积分",
+    cmd: "自动持久化至 flow_projects.json",
+    fallback: "每镜独立落盘，中断重跑自动跳过已完成镜"
+  },
+  loc_remotion: {
+    title: "3. Remotion React 电影特效剪辑",
+    where: "本机 Mac Node.js + Remotion",
+    body: "faster-whisper 毫秒词对齐，内置 cinema / subtle / hormozi 三档字幕，以及避开人脸的 RPG 全息系统弹窗。",
+    cost: "本地免费渲染",
+    cmd: "--caption-style cinema|subtle|hormozi",
+    fallback: "自动适配竖屏与 16:9 横屏安全区"
+  },
+  loc_compliance: {
+    title: "4. 5 重海外合规闸门",
+    where: "本机 Mac 代码级审核",
+    body: "自动筛查品牌商标、名人肖像、COPPA 儿童向误判与 AI 披露规范，并自动产出 16:9 封面。",
+    cost: "0 额外费用",
+    cmd: "详见 OVERSEAS_SOP.md",
+    fallback: "未通过自动拦截并定位具体风险镜号"
+  }
+};
+
+const COMMANDS = [
+  { cmd: "🎨 可视化选画风 (19套)", cat: "底部键盘", desc: "秒开 19 套零重复纯视觉画风卡片墙（2 列瀑布流 / 1 列列表），点选一键绑定当前剧组，0 流量免 Premium。" },
+  { cmd: "📘 完整图文教程", cat: "底部键盘", desc: "秒开本交互式教程与可视化通道流程图，随时翻看。" },
+  { cmd: "/new", cat: "核心指令", desc: "开新剧 / 切剧组 3 步向导：建独立剧名防串脸 → 选画风 → 定主角长相。" },
+  { cmd: "/project", cat: "核心指令", desc: "当前剧组总控台：一屏看剧名、画风、角色锁脸、默认渠道与状态灯，可直达画风墙和模型切换。" },
+  { cmd: "/models", cat: "核心指令", desc: "生图与视频模型控制台：切生图引擎（Flow NB3 / Nova / Vertex）及 Nova 视频档位（混排 / 旗舰 / 省流 / 0分 Nova 2.2）。" },
+  { cmd: "/gpu", cat: "核心指令", desc: "视频主力渠道调度中心：在 Nova / Colab / AMD / Kaggle 间热切或设默认，管理 Colab 每日 10:00 定时抢卡与热机释放。" },
+  { cmd: "/flow", cat: "核心指令", desc: "独立本机 Google Flow 控制台：0积分 1080p / 省分混排 / 5分快速 / Omni 旗舰 / NB3 重绘首帧 / 补拍失败镜（或 /flow 3,7）。" },
+  { cmd: "/progress", cat: "核心指令", desc: "实时查看镜头双色进度条（已存断点 vs 本轮新出）、显卡型号、等卡与计费耗时拆账。" },
+  { cmd: "/stop", cat: "核心指令", desc: "全阶段秒停当前任务（带二次确认与停机代价提示），100% 保留网盘断点。" },
+  { cmd: "/resume", cat: "核心指令", desc: "断点续跑控制台：精确列出已拍与缺口镜号，支持 6 种按阶段恢复姿势。" },
+  { cmd: "/retry", cat: "核心指令", desc: "弹出最近 8 部历史剧本列表一键重拍，支持附带新要求（如 /retry 改科幻风）。" },
+  { cmd: "/trends", cat: "核心指令", desc: "获取今日 10 条真实全网热点短剧选题，回复数字 1~10 直接开拍。" },
+  { cmd: "/balance", cat: "核心指令", desc: "一屏查 Nova 积分、GCP 赠金、每月公网出站余量、本机中继在线状态、Colab CU 与热机倒计时、AMD 积分。" },
+  { cmd: "/status", cat: "核心指令", desc: "系统总健康灯号、当前实际干活渠道、今日调用配额与原始诊断 JSON（/status raw）。" },
+  { cmd: "/help · /menu", cat: "核心指令", desc: "打开内置指南或立刻恢复底部中文常驻键盘。" },
+  { cmd: "/anchor 角色名", cat: "进阶/发图", desc: "发单人定妆照锁脸，或发多人合照附言 /anchor 角色A,角色B 自动视觉裁出每人单人锚图。" },
+  { cmd: "/style", cat: "进阶/发图", desc: "发参考图附言挂载下集画风/布光参考，不锁人物长相（/style clear 清除）。" },
+  { cmd: "/cast 简介", cat: "进阶指令", desc: "直出真实 4K (16:9) 多角色全员定妆与身高比例设定板并自动入库。" },
+  { cmd: "/fixlip 镜号", cat: "精修返修", desc: "锁死其余好镜，仅针对指定镜号重拍或修嘴型（Nova / S2V / LatentSync / MuseTalk / 去糊原片）。" },
+  { cmd: "/remix 镜号", cat: "精修返修", desc: "发自己导出的 MP4 附言 /remix 3，0 积分 15 秒秒换该镜并重混配乐字幕成片。" },
+  { cmd: "/engine", cat: "进阶指令", desc: "切换 Colab GPU 渲染路由（默认 pi-H3 1.5 原生音画 vs 备选 Wan2.2-14B 双桶）。" },
+  { cmd: "/stop_paid · /resume_paid", cat: "防扣费急停", desc: "手动一键急停或恢复 Vertex 付费调用（/stop_paid hard 物理停用接口）。" }
+];
+
+let activeRoute = "all";
+let selectedNode = "ch_nova";
+
+function renderFlow() {
+  const pills = document.getElementById("routePills");
+  pills.innerHTML = "";
+  for (const r of ROUTES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rpill" + (r.id === activeRoute ? " active" : "");
+    b.textContent = r.label;
+    b.onclick = () => {
+      activeRoute = r.id;
+      haptic();
+      if (r.id === "nova") selectedNode = "ch_nova";
+      else if (r.id === "gpu") selectedNode = "ch_colab";
+      else if (r.id === "flow") selectedNode = "ch_flow";
+      else if (r.id === "resume") selectedNode = "hub_drive";
+      else if (r.id === "local") selectedNode = "loc_flow";
+      else selectedNode = "ch_nova";
+      renderFlow();
+    };
+    pills.appendChild(b);
+  }
+  const cur = ROUTES.find(x => x.id === activeRoute) || ROUTES[0];
+  document.getElementById("routeBanner").innerHTML =
+    '<div><b style="color:#7dd3fc;">当前视角：</b>' + cur.banner + '</div>' +
+    '<div><span class="badge b-amber">💰 ' + cur.cost + '</span></div>';
+
+  const isLocal = cur.mode === "local";
+  document.getElementById("cloudFlowBoard").classList.toggle("hidden", isLocal);
+  document.getElementById("localFlowBoard").classList.toggle("hidden", !isLocal);
+
+  const lit = new Set(cur.nodes);
+  document.querySelectorAll("[data-node]").forEach(el => {
+    const id = el.getAttribute("data-node");
+    el.classList.remove("dim", "lit", "sel");
+    if (!isLocal && activeRoute !== "all") {
+      el.classList.add(lit.has(id) ? "lit" : "dim");
+    }
+    if (id === selectedNode) el.classList.add("sel");
+  });
+
+  const d = DETAILS[selectedNode];
+  if (d) {
+    document.getElementById("dTitle").textContent = d.title;
+    document.getElementById("dWhere").textContent = "运行位置：" + d.where;
+    document.getElementById("dBody").textContent = d.body;
+    document.getElementById("dMeta").innerHTML =
+      '<div class="detail-cell"><div class="k">💰 费用 / 额度</div><div class="v">' + d.cost + '</div></div>' +
+      '<div class="detail-cell"><div class="k">🎮 常用操作 / 指令</div><div class="v">' + d.cmd + '</div></div>' +
+      '<div class="detail-cell"><div class="k">🛟 兜底与防翻车</div><div class="v">' + d.fallback + '</div></div>';
+  }
+}
+
+document.querySelectorAll("[data-node]").forEach(el => {
+  el.onclick = () => {
+    selectedNode = el.getAttribute("data-node");
+    haptic();
+    renderFlow();
+    document.getElementById("detailBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+});
+
+function renderCmds(filterText) {
+  const q = (filterText || "").trim().toLowerCase();
+  const list = COMMANDS.filter(c => !q || (c.cmd + " " + c.cat + " " + c.desc).toLowerCase().includes(q));
+  const root = document.getElementById("cmdList");
+  root.innerHTML = "";
+  if (!list.length) {
+    root.innerHTML = '<div class="muted">没有找到匹配指令，试试搜「画风」「Flow」「停止」「热机」「余额」。</div>';
+    return;
+  }
+  for (const c of list) {
+    const div = document.createElement("div");
+    div.className = "cmd-card";
+    div.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span class="code">' + c.cmd + '</span><span class="badge">' + c.cat + '</span></div>' +
+      '<div class="muted">' + c.desc + '</div>';
+    root.appendChild(div);
+  }
+}
+
+document.getElementById("cmdSearch").oninput = (ev) => renderCmds(ev.target.value);
+
+document.querySelectorAll("#mainTabs .ntab").forEach(btn => {
+  btn.onclick = () => {
+    const tab = btn.getAttribute("data-tab");
+    haptic();
+    document.querySelectorAll("#mainTabs .ntab").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+});
+
+const urlTab = new URLSearchParams(window.location.search).get("tab");
+if (urlTab && document.getElementById("tab-" + urlTab)) {
+  const targetBtn = document.querySelector('#mainTabs .ntab[data-tab="' + urlTab + '"]');
+  if (targetBtn) targetBtn.click();
+}
+
+renderFlow();
+renderCmds("");
+</script>
+</body>
+</html>
