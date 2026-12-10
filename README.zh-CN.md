@@ -2,8 +2,15 @@
 
 # AutoDrama Telegram Mini App — 可视化画风选单
 
-纯静态、零小主机流量的 Telegram Mini App，内置 21 套实拍压缩 WebP 画风封面（`covers/*.webp`），默认采用 **2 列瀑布流封面海报卡片**，支持右上角一键切换 **单列左图右文列表**、分类快筛及全屏大图预览。
+纯静态 Telegram Mini App，内置 **19 套实帧核验、零重复的纯视觉画风封面**（已按 24 部红果原剧真实正片抽帧完成视觉去重，并补齐「国风烟火写实 3D」「2D 熊猫头沙雕」「亚洲现代写实真人短剧」，原 5 大红果题材退居后台作自动分镜节奏叠加包；全部封面压缩为 `540px` WebP，GCP `e2-micro` 小主机 0 字节出站流量、无需 Telegram Premium）。
 
-- **免费零流量托管**：部署于独立公开 GitHub Pages 仓库（`https://huoliren2010.github.io/autodrama-style-picker/`），不经过 GCP `e2-micro` 小主机，且无需 Telegram Premium。
-- **双通道无缝回传**：底部键盘打开时通过 `Telegram.WebApp.sendData(...)` 一键回传并关闭；消息内按钮打开时通过 `openTelegramLink` 触发 `/start st_<key>` 自动绑定当前剧组画风。
-- **安全边界**：仅包含公开示例封面图与纯前端选单代码，严禁放入任何 Token、密钥或私人剧本数据。
+## 核心特性
+- 默认 **2 列海报瀑布流卡片墙** + 右上角一键切换 **1 列贴边全高缩略图列表**
+- **5 大纯视觉分类筛选**：`全部 19`、`次世代 3D`、`2D 动漫`、`停格与沙雕`、`电影真人`
+- 点击缩放按钮或底栏「看大图」支持 **全屏样张预览 + 一键永久锁定到当前剧组**
+- 双通道自动回传 Telegram Bot：
+  - 底部常驻键盘打开（`?entry=kb`）：`Telegram.WebApp.sendData(...)` → `handle_web_app_data`
+  - 消息内联按钮打开（`?entry=inline`）：`Telegram.WebApp.openTelegramLink("https://t.me/<bot>?start=st_<key>")`
+
+## 部署方式
+由独立公开静态仓库 `huoliren2010/autodrama-style-picker` 托管至 GitHub Pages（仅包含静态页面、JSON 与压缩封面图，零密钥）。

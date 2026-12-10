@@ -431,7 +431,7 @@
     <div class="head-row">
       <div class="head-left">
         <div class="head-title" id="hdrTitle">选择本剧画风</div>
-        <div class="head-sub" id="hdrSub">21 套实拍画风 · 零服务器流量秒开</div>
+        <div class="head-sub" id="hdrSub">19 套实帧核验纯画风 · 零重复零流量秒开</div>
       </div>
       <button class="view-toggle" id="viewToggle" type="button">☰ 列表</button>
     </div>
@@ -478,12 +478,11 @@ const seriesName = params.get("series") || "";
 const initialSkill = params.get("current") || "style-ue5-3d";
 
 const CATEGORIES = [
-  { id: "all", label: "全部 21" },
+  { id: "all", label: "全部 19" },
   { id: "3d", label: "次世代 3D" },
-  { id: "anime", label: "热血日漫" },
-  { id: "viral", label: "网红停格" },
-  { id: "hongguo", label: "红果爆款" },
-  { id: "real", label: "写实原著" },
+  { id: "anime", label: "2D 动漫" },
+  { id: "viral", label: "停格与沙雕" },
+  { id: "real", label: "电影真人" },
 ];
 
 let items = [];
@@ -492,7 +491,7 @@ let viewMode = "grid";
 let selectedKey = "ue5_3d";
 
 if (seriesName) {
-  document.getElementById("hdrSub").textContent = "目标剧组：" + seriesName + " · 21 套实拍秒开";
+  document.getElementById("hdrSub").textContent = "目标剧组：" + seriesName + " · 19 套纯画风秒开";
 }
 
 function haptic(kind) {
