@@ -1,0 +1,380 @@
+[
+  {
+    "key": "ue5_3d",
+    "skill": "style-ue5-3d",
+    "mode": "drama",
+    "title": "1. UE5 唯美次世代 3D",
+    "cat": "3d",
+    "badge": "海外主力",
+    "color": "#F59E0B",
+    "sub": "零2D线稿 · PBR质感",
+    "desc": "虚幻 5 Lumen 全局光照 + 真实 PBR 织物皮革古金刺绣 + 俊美次表面 3D 皮肤。男女通吃、YouTube Shorts / TikTok 完播率与广告单价最稳，远离儿童向误判。",
+    "tags": [
+      "海外主力首选",
+      "零 2D 线稿",
+      "抗 COPPA 误判"
+    ],
+    "cover": "covers/ue5_3d.webp",
+    "h": 216
+  },
+  {
+    "key": "oriental_silk_3d",
+    "skill": "style-oriental-silk-3d",
+    "mode": "drama",
+    "title": "3. 白蛇院线纯 3D 雕塑",
+    "cat": "3d",
+    "badge": "国内天花板",
+    "color": "#38BDF8",
+    "sub": "玉肌透光 · 提花丝绸",
+    "desc": "零手绘边缘纯路径追踪 3D 雕塑玉肌（SSS）+ XGen 单根透光发丝 + 真物理提花金线丝绸 + 云雾丁达尔光，国内修仙仙侠大银幕天花板。",
+    "tags": [
+      "国内主号首选",
+      "零手绘边",
+      "物理丝绸模拟"
+    ],
+    "cover": "covers/oriental_silk_3d.webp",
+    "h": 196
+  },
+  {
+    "key": "arcane_painterly_3d",
+    "skill": "style-arcane-painterly-3d",
+    "mode": "drama",
+    "title": "5. 3D 油画厚涂笔触风",
+    "cat": "3d",
+    "badge": "0 真人风控",
+    "color": "#A78BFA",
+    "sub": "3D体积叠油画笔触",
+    "desc": "真 3D 棱角雕塑面结合手工油画厚涂笔触，冷青与熔金强烈互补光影，艺术辨识度极高且几乎 0 触发 Veo 真人风控。",
+    "tags": [
+      "海外高辨识王牌",
+      "0 真人风控",
+      "蒸汽/赛博绝配"
+    ],
+    "cover": "covers/arcane_painterly_3d.webp",
+    "h": 198
+  },
+  {
+    "key": "jp_sakuga_2d",
+    "skill": "style-jp-sakuga-2d",
+    "mode": "drama",
+    "title": "6. 日漫 2D 热血高燃番剧",
+    "cat": "anime",
+    "badge": "网文原生",
+    "color": "#FB7185",
+    "sub": "锐利线稿 · 高燃暗影",
+    "desc": "锐利可变粗细线稿 + 冷硬重阴影 + 强烈摄影后期光晕粒子与成人锋利五官，彻底告别低幼绘本感，无缝承接欧美爽文大盘。",
+    "tags": [
+      "LitRPG 原生盘",
+      "成人热血作画",
+      "高燃特效"
+    ],
+    "cover": "covers/jp_sakuga_2d.webp",
+    "h": 218
+  },
+  {
+    "key": "aaa_dark_3d",
+    "skill": "style-aaa-dark-3d",
+    "mode": "drama",
+    "title": "2. 欧美 AAA 暗黑电影 CG",
+    "cat": "3d",
+    "badge": "硬核暗黑",
+    "color": "#CBD5E1",
+    "sub": "冷雨暗石 · 战损皮革",
+    "desc": "3A 游戏预渲染预告片级暗黑史诗质感：战损皮革、真实微纹理、冷雨黑曜石与烈焰对冲，专为末日求生、深渊怪兽、硬核复仇垂直号打造。",
+    "tags": [
+      "海外暗黑垂直",
+      "3A 预告质感",
+      "硬核男粉"
+    ],
+    "cover": "covers/aaa_dark_3d.webp",
+    "h": 196
+  },
+  {
+    "key": "found_footage_3d",
+    "skill": "style-found-footage-3d",
+    "mode": "drama",
+    "title": "12. 第一人称监控写实 3D",
+    "cat": "viral",
+    "badge": "Shorts 黑马",
+    "color": "#34D399",
+    "sub": "夜视手电 · 巨物压迫",
+    "desc": "24mm 广角随身摄像机低光噪点 + 强光战术手电筒切开雨雾与巨型遗迹，无需复杂锁脸、极低成本即可打出千万播放猎奇停滑效果。",
+    "tags": [
+      "千万播放黑马",
+      "零锁脸低成本",
+      "怪谈/末日实录"
+    ],
+    "cover": "covers/found_footage_3d.webp",
+    "h": 212
+  },
+  {
+    "key": "pixar3d",
+    "skill": "style-pixar-modern-3d",
+    "mode": "drama",
+    "title": "4. 院线现代光滑 3D",
+    "cat": "3d",
+    "badge": "神魔/寓言",
+    "color": "#F472B6",
+    "sub": "光滑SSS · 灵动演技",
+    "desc": "电影级光滑次表面 3D 皮肤 + 细腻光泽毛发 + 夸张灵动面部表演张力，最适合神魔喜剧、动物寓言与全年龄冒险故事。",
+    "tags": [
+      "动作演技最稳",
+      "光滑无毛孔",
+      "喜剧冒险通吃"
+    ],
+    "cover": "covers/pixar3d.webp",
+    "h": 206
+  },
+  {
+    "key": "kr_webtoon_25d",
+    "skill": "style-kr-webtoon-25d",
+    "mode": "drama",
+    "title": "7. 韩漫条漫唯美厚涂",
+    "cat": "anime",
+    "badge": "高颜值",
+    "color": "#60A5FA",
+    "sub": "九头身 · 贵族异能",
+    "desc": "修长九头身、宝石级眉眼高光与华丽礼服金属光泽，极度契合现代异能觉醒、贵族奇幻、豪门复仇与女性向出海赛道。",
+    "tags": [
+      "高颜值出海",
+      "现代/贵族奇幻",
+      "女性向友好"
+    ],
+    "cover": "covers/kr_webtoon_25d.webp",
+    "h": 196
+  },
+  {
+    "key": "retro_90s_anime",
+    "skill": "style-retro-90s-anime",
+    "mode": "drama",
+    "title": "8. 90 年代复古胶片日漫",
+    "cat": "anime",
+    "badge": "高收藏",
+    "color": "#FBBF24",
+    "sub": "35mm胶片 · 霓虹微光",
+    "desc": "90 年代手绘赛璐璐暖色影调 + 35mm 模拟胶片颗粒 + 霓虹微光晕染，欧美高收藏高复看赛博朋克与都市悬疑细分赛道。",
+    "tags": [
+      "复古 OVA 质感",
+      "赛博/悬疑",
+      "高完播收藏"
+    ],
+    "cover": "covers/retro_90s_anime.webp",
+    "h": 196
+  },
+  {
+    "key": "us_noir_comic",
+    "skill": "style-us-noir-comic",
+    "mode": "drama",
+    "title": "9. 美式暗黑硬派漫画",
+    "cat": "anime",
+    "badge": "强反差",
+    "color": "#F87171",
+    "sub": "黑白重墨 · 熔金点睛",
+    "desc": "极致黑白重墨排线阴影，全画黑白仅留熔金火焰与血红点睛色，视觉冲击力爆表，专攻罪案悬疑、暗黑复仇与规则怪谈。",
+    "tags": [
+      "单色高冲击",
+      "罪案/怪谈",
+      "极强停滑钩子"
+    ],
+    "cover": "covers/us_noir_comic.webp",
+    "h": 214
+  },
+  {
+    "key": "clay_3d",
+    "skill": "style-3d-clay-stopmotion",
+    "mode": "drama",
+    "title": "10. 定格黏土羊毛毡微缩",
+    "cat": "viral",
+    "badge": "脑洞起号",
+    "color": "#FBBF24",
+    "sub": "手工指纹 · 移轴微距",
+    "desc": "真实手工软陶指纹肌理 + 羊毛毡缝线微缩场景 + 移轴棚拍柔光，强反差萌、0 真人风控，极适合末日囤货与荒诞喜剧。",
+    "tags": [
+      "0 真人风控",
+      "反差萌起号",
+      "囤货/喜剧"
+    ],
+    "cover": "covers/clay_3d.webp",
+    "h": 204
+  },
+  {
+    "key": "chibi3d",
+    "skill": "style-chibi-3d-chao",
+    "mode": "drama",
+    "title": "11. 潮流盲盒 Q 版 3D",
+    "cat": "viral",
+    "badge": "跨镜最稳",
+    "color": "#F472B6",
+    "sub": "3头身手办 · 磨砂PVC",
+    "desc": "高定盲盒潮玩级 2.8–3 头身 3D 渲染，磨砂 PVC 质感与水润大眼，跨镜一致性接近 100%，最适合搞笑吐槽与宫斗反转短剧。",
+    "tags": [
+      "跨镜最稳",
+      "盲盒手办质感",
+      "搞笑吐槽"
+    ],
+    "cover": "covers/chibi3d.webp",
+    "h": 192
+  },
+  {
+    "key": "gothic_puppet_3d",
+    "skill": "style-gothic-puppet-3d",
+    "mode": "drama",
+    "title": "13. 哥特暗黑木偶停格",
+    "cat": "viral",
+    "badge": "暗黑童话",
+    "color": "#818CF8",
+    "sub": "骨感关节 · 冷蓝月雾",
+    "desc": "细长骨感瓷质关节停格木偶 + 丝绒破旧刺绣礼服 + 扭曲哥特石拱与冷蓝月雾，欧美暗黑童话、灵异悬疑常青高点击画风。",
+    "tags": [
+      "强艺术辨识",
+      "欧美暗黑童话",
+      "0 真人风控"
+    ],
+    "cover": "covers/gothic_puppet_3d.webp",
+    "h": 214
+  },
+  {
+    "key": "live_action_cinema",
+    "skill": "style-live-action-cinema",
+    "mode": "drama",
+    "title": "14. 好莱坞电影级写实真人",
+    "cat": "real",
+    "badge": "美剧平替",
+    "color": "#E2E8F0",
+    "sub": "35mm实拍 · 好莱坞VFX",
+    "desc": "35mm 变形宽银幕真实镜头与自然人类肤质，搭配无缝好莱坞魔法特效光，对标海外狼人/豪门/奇幻真人短剧。",
+    "tags": [
+      "真人短剧平替",
+      "35mm 电影光",
+      "需用虚构姓氏"
+    ],
+    "cover": "covers/live_action_cinema.webp",
+    "h": 200
+  },
+  {
+    "key": "guofeng25d",
+    "skill": "style-25d-guofeng-anime",
+    "mode": "drama",
+    "title": "15. 2.5D 古风国漫半厚涂",
+    "cat": "hongguo",
+    "badge": "古风通用",
+    "color": "#38BDF8",
+    "sub": "温润无毛孔 · 鎏金体积光",
+    "desc": "追光系 2.5D 国风半厚涂动画，面部零毛孔消除恐怖谷，水墨景深留白配快切正反打，神话魔改与武侠短剧通用。",
+    "tags": [
+      "国风半厚涂",
+      "零恐怖谷",
+      "神话/武侠"
+    ],
+    "cover": "covers/guofeng25d.webp",
+    "h": 198
+  },
+  {
+    "key": "xianxia",
+    "skill": "style-hongguo-xianxia",
+    "mode": "drama",
+    "title": "16. 红果修仙爽漫",
+    "cat": "hongguo",
+    "badge": "7部母版",
+    "color": "#F59E0B",
+    "sub": "天青灵雾 · 万剑悬空",
+    "desc": "蒸馏自 7 部红果修仙爆款（含万倍返还）：大仰角嘲讽开局 → 咸鱼师尊反差 → 瞳孔金光微距秒切万剑悬空以势压人。",
+    "tags": [
+      "红果修仙母版",
+      "三原色防串脸",
+      "以势代打"
+    ],
+    "cover": "covers/xianxia.webp",
+    "h": 208
+  },
+  {
+    "key": "urban",
+    "skill": "style-urban-awakening",
+    "mode": "drama",
+    "title": "17. 红果高武转职叠伤",
+    "cat": "hongguo",
+    "badge": "9部母版",
+    "color": "#FB7185",
+    "sub": "现代异能 · 物理奇观",
+    "desc": "蒸馏自 9 部红果高武爆款：黑曜战术服配强金红/冰蓝辉光，用测力碑炸裂与百米光柱表达亿倍叠伤，禁画乱码数字面板。",
+    "tags": [
+      "红果高武母版",
+      "物理代数值",
+      "召唤物防串脸"
+    ],
+    "cover": "covers/urban.webp",
+    "h": 196
+  },
+  {
+    "key": "doomsday",
+    "skill": "style-doomsday-shelter",
+    "mode": "drama",
+    "title": "18. 红果末日囤货庇护所",
+    "cat": "hongguo",
+    "badge": "5部母版",
+    "color": "#38BDF8",
+    "sub": "极寒冰火 · 机械进化",
+    "desc": "蒸馏自 5 部末日囤货爆款：室内暖橙炉火火锅对峙窗外零下 70 度暴风雪，空间粒子扫货与电弧机械升空堡垒。",
+    "tags": [
+      "红果末日母版",
+      "极致冰火撞色",
+      "庇护所升级"
+    ],
+    "cover": "covers/doomsday.webp",
+    "h": 204
+  },
+  {
+    "key": "court",
+    "skill": "style-ancient-court",
+    "mode": "drama",
+    "title": "19. 红果古风喜剧朝堂",
+    "cat": "hongguo",
+    "badge": "迪化喜剧",
+    "color": "#FBBF24",
+    "sub": "烟火暖调 · 强塞黄袍",
+    "desc": "暖调古装电影烟火感急转直下：玄甲将士激昂跪递明黄龙袍，青灰文臣主角惊恐摆手连眨眼自证忠良。",
+    "tags": [
+      "古风迪化喜剧",
+      "烟火电影感",
+      "强反转笑点"
+    ],
+    "cover": "covers/court.webp",
+    "h": 194
+  },
+  {
+    "key": "deity",
+    "skill": "style-deity-monster",
+    "mode": "drama",
+    "title": "20. 红果神祇词条异形",
+    "cat": "hongguo",
+    "badge": "暗黑神域",
+    "color": "#A78BFA",
+    "sub": "星云熔岩 · 脱敏共生",
+    "desc": "UE5 暗黑史诗神域 + 熔岩黑曜石粒子尺度反差，自动脱敏为深渊液态黑曜石共生体，非人脸怪兽禁口型防鬼畜。",
+    "tags": [
+      "神祇/怪兽进化",
+      "自动版权脱敏",
+      "非人脸零鬼畜"
+    ],
+    "cover": "covers/deity.webp",
+    "h": 206
+  },
+  {
+    "key": "faithful",
+    "skill": "style-novel-faithful",
+    "mode": "drama",
+    "title": "21. 小说原风忠实改编",
+    "cat": "real",
+    "badge": "文学原著",
+    "color": "#94A3B8",
+    "sub": "35mm胶片 · 100%忠实",
+    "desc": "完全关闭爽漫发光特效与打脸套路，采用克制高级的 35mm 柯达电影光影与生活化表演，100% 保留原著悬疑/现言/文学风味。",
+    "tags": [
+      "文学/悬疑/现言",
+      "零爽漫污染",
+      "35mm 自然光"
+    ],
+    "cover": "covers/faithful.webp",
+    "h": 198
+  }
+]
