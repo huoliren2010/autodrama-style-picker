@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>AutoDrama · 统一配置中心</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #131c26;
+      --surface: #1a2532;
+      --surface-2: #1f2e3e;
+      --card: #1d2a38;
+      --card-sel: #1f364e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", sans-serif;
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.45;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.tg-light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --card: #ffffff;
+      --card-sel: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: rgba(15, 23, 42, 0.10);
+    }
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(19, 28, 38, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 13px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.tg-light .topbar { background: rgba(255, 255, 255, 0.96); }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .head-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mini-link {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    body.tg-light .mini-link { color: #1d4ed8; background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.28); }
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.30);
+    }
+    body.tg-light .tab-bar { background: #e2e8f0; }
+    .tab-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+    .tab-btn.active-drama { background: #38bdf8; color: #082f49; }
+    .tab-btn.active-remake { background: #a855f7; color: #ffffff; }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .chip-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .chip-sky { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .chip-purple { background: rgba(168, 85, 247, 0.24); color: #e9d5ff; }
+    .chip-amber { background: rgba(245, 158, 11, 0.20); color: #fcd34d; }
+    body.tg-light .chip-green { background: rgba(16, 185, 129, 0.13); color: #047857; }
+    body.tg-light .chip-sky { background: rgba(37, 99, 235, 0.11); color: #1d4ed8; }
+    body.tg-light .chip-purple { background: rgba(147, 51, 234, 0.11); color: #7e22ce; }
+    body.tg-light .chip-amber { background: rgba(217, 119, 6, 0.13); color: #b45309; }
+
+    .content {
+      padding: 12px 12px calc(108px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .muted { color: var(--muted); }
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .step-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      overflow: hidden;
+      transition: border-color 0.16s ease;
+    }
+    .step-box.is-open { border-color: rgba(56, 189, 248, 0.58); }
+    body.tg-light .step-box.is-open { border-color: rgba(37, 99, 235, 0.55); }
+    .step-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      padding: 12px 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .step-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+    .step-badge-drama { background: rgba(56, 189, 248, 0.20); color: #7dd3fc; }
+    .step-badge-remake { background: rgba(168, 85, 247, 0.25); color: #e9d5ff; }
+    body.tg-light .step-badge-drama { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+    body.tg-light .step-badge-remake { background: rgba(147, 51, 234, 0.12); color: #7e22ce; }
+    .step-title { font-size: 14px; font-weight: 800; }
+    .step-desc { font-size: 12px; margin-top: 4px; color: var(--muted); line-height: 1.4; }
+    .summary-chip {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .summary-chip.remake {
+      background: rgba(192, 132, 252, 0.16);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.34);
+    }
+    body.tg-light .summary-chip { background: rgba(37, 99, 235, 0.09); color: #1d4ed8; border-color: rgba(37, 99, 235, 0.24); }
+    body.tg-light .summary-chip.remake { background: rgba(147, 51, 234, 0.09); color: #7e22ce; border-color: rgba(147, 51, 234, 0.24); }
+    .step-chevron {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    body.tg-light .step-chevron { background: rgba(15, 23, 42, 0.07); }
+    .is-open .step-chevron { transform: rotate(180deg); background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
+    .step-body {
+      border-top: 1px solid var(--border);
+      padding: 11px 12px 13px;
+      background: rgba(11, 18, 28, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.tg-light .step-body { background: #f8fafc; }
+    .opt-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 12.5px;
+    }
+    .opt-card.selected {
+      background: var(--card-sel);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.20);
+    }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .four-col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .seg-bar {
+      display: grid;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.26);
+    }
+    body.tg-light .seg-bar { background: #e2e8f0; }
+    .seg-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+    .seg-btn.active { background: #a855f7; color: #ffffff; }
+    .h-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.active { background: #2b5278; color: #ffffff; border-color: #38bdf8; }
+    body.tg-light .pill.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+    .dropzone {
+      border: 1.5px dashed rgba(192, 132, 252, 0.55);
+      background: rgba(168, 85, 247, 0.09);
+      border-radius: 13px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.tg-light .dropzone { background: rgba(147, 51, 234, 0.05); }
+    .mini-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: rgba(168, 85, 247, 0.22);
+      color: #f3e8ff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    body.tg-light .mini-btn { color: #6b21a8; background: rgba(147, 51, 234, 0.1); }
+    .tg-input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    body.tg-light .tg-input { background: #ffffff; border-color: rgba(15, 23, 42, 0.16); }
+    .sep-box {
+      padding-top: 10px;
+      margin-top: 4px;
+      border-top: 1.5px dashed rgba(148, 163, 184, 0.32);
+    }
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(19, 28, 38, 0.92) 0%, #131c26 36%);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(13px + env(safe-area-inset-bottom, 0px));
+    }
+    body.tg-light .sticky-bar { background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, #ffffff 36%); }
+    .sticky-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .btn-drama {
+      background: linear-gradient(90deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 14px;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.40);
+    }
+    .btn-remake {
+      background: linear-gradient(90deg, #a855f7 0%, #ec4899 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 14px;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.40);
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #172330;
+      color: var(--text);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid rgba(56, 189, 248, 0.38);
+      padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    body.tg-light .drawer-sheet { background: #ffffff; }
+    .ghost-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="row-between">
+      <div class="head-title">
+        <span class="chip chip-sky">Config</span>
+        <span>AutoDrama 统一配置中心</span>
+      </div>
+      <div class="head-actions">
+        <a id="guideLink" class="mini-link" href="guide.html">📘 教程</a>
+        <button id="themeBtn" type="button" class="mini-link">🌗</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button id="tabBtnDrama" type="button" class="tab-btn active-drama">🎬 短剧默认配置</button>
+      <button id="tabBtnRemake" type="button" class="tab-btn">🎭 视频复刻配置</button>
+    </div>
+
+    <div id="liveStatus" class="status-row"></div>
+  </div>
+
+  <div id="contentRoot" class="content"></div>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div id="summaryLine" class="muted" style="font-size:12px;"></div>
+      <button id="confirmBtn" type="button" class="btn-drama">✅ 保存全部短剧默认配置（0 扣费）</button>
+    </div>
+  </div>
+
+  <div id="postEditDrawer" class="drawer-backdrop">
+    <div class="drawer-sheet">
+      <div class="row-between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:14px;font-weight:800;">🛠️ 单集售后精修 / 断点续跑</div>
+          <div class="muted" style="font-size:12px;">仅操作指定已有剧集，绝不修改全局默认配置</div>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="mini-link">关闭 ✕</button>
+      </div>
+      <div id="drawerContent" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <input id="hiddenVideoInput" type="file" accept="video/*" class="hidden" />
+  <input id="hiddenCharImgInput" type="file" accept="image/*" class="hidden" />
+  <input id="hiddenSceneImgInput" type="file" accept="image/*" class="hidden" />
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      if (tg.colorScheme === "light") document.body.classList.add("tg-light");
+    }
+
+    function haptic(kind) {
+      if (!tg || !tg.HapticFeedback) return;
+      try {
+        if (kind === "ok") tg.HapticFeedback.notificationOccurred("success");
+        else tg.HapticFeedback.selectionChanged();
+      } catch (e) {}
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const entryMode = params.get("entry") || "inline";
+    const botUsername = (params.get("bot") || "xuanfh_v13_bot").replace(/^@/, "");
+    const liveBal = params.get("bal") || "";
+    const liveVip = params.get("vip") || "";
+    const liveCu = params.get("cu") || "";
+    const liveHot = params.get("hot") || "";
+    const liveFlowOn = params.get("flow_on") === "1";
+    const liveTaskId = params.get("tid") || "";
+    const liveShotsTotal = Math.max(4, Math.min(20, parseInt(params.get("shots") || "9", 10) || 9));
+    const seriesListParam = (params.get("slist") || "").split(",").map(s => s.trim()).filter(Boolean);
+    const castListParam = (params.get("clist") || "").split(",").map(s => s.trim()).filter(Boolean);
+    const initStep = (params.get("step") || "").trim();
+
+    const state = {
+      activeTab: params.get("tab") === "remake" ? "remake" : "drama",
+      drawerOpen: params.get("drawer") === "1",
+      openDrama: new Set(),
+      openRemake: new Set(),
+      drama: {
+        series: params.get("series") || seriesListParam[0] || "default",
+        mode: params.get("mode") || "drama",
+        styleKey: params.get("style") || "auto",
+        styleLabel: params.get("style_lbl") || "智能匹配 / 19套纯画风",
+        aspect: params.get("ar") === "16:9" ? "16:9" : "9:16",
+        lockFace: params.get("lf") !== "0",
+        imgProvider: params.get("img") || "colab_auto",
+        novaImgModel: params.get("imdl") || "auto",
+        gpuChannel: params.get("gpu") || "colab",
+        colabEngine: params.get("eng") || "pi_h3_1_5",
+        telaEnabled: params.get("tela") !== "0",
+        relayVsr2x: params.get("vsr") !== "0",
+        dailyGrab10am: params.get("grab") !== "0",
+        novaVidMode: params.get("vid") || "smart",
+        showLocks: false,
+        flowTier: params.get("ftier") || "flow_smart",
+        captionStyle: params.get("cap") || "cinema",
+        bgmMood: params.get("bgm") || "auto_match",
+        aiDisclosure: params.get("ai") !== "0",
+        publishDefault: params.get("pub") || "private_draft",
+      },
+      postEdit: {
+        resumeStage: "cont",
+        selectedShot: 1,
+        shotAction: "fixlip",
+      },
+      remake: {
+        scenario: params.get("rm_sc") || "swap_person_scene",
+        refTab: "local",
+        refLocalFile: null,
+        refCloudUrl: params.get("rm_ref") || "",
+        charTab: "local",
+        charLocalImg: null,
+        charCloudUrl: params.get("rm_char") || "",
+        charCastPick: castListParam[0] || "",
+        sceneTab: "prompt",
+        scenePrompt: params.get("rm_scene") || "",
+        sceneLocalImg: null,
+        sceneCloudUrl: "",
+        relightMode: params.get("rm_rl") || "full_pbr",
+        keepMotion: params.get("rm_km") !== "0",
+        keepCamera: params.get("rm_kc") !== "0",
+        audioMode: params.get("rm_au") || "keep_original",
+        sixPartPrompt: true,
+        backend: params.get("rm_bk") || "tela_auto",
+        relayVsr2x: params.get("rm_vsr") !== "0",
+        outAspect: params.get("rm_ar") || "match_source",
+        captionStyle: params.get("rm_cap") || "cinema",
+        aiLabel: params.get("rm_ai") !== "0",
+        publishMode: params.get("rm_pub") || "private_draft",
+      },
+    };
+
+    if (initStep && initStep.startsWith("d")) state.openDrama.add(initStep);
+    if (initStep && initStep.startsWith("r")) state.openRemake.add(initStep);
+
+    const ALL_SERIES = Array.from(new Set([state.drama.series, ...seriesListParam].filter(Boolean)));
+
+    const MODE_ITEMS = [
+      { key: "drama", short: "dr", label: "🎬 影视短剧", sub: "角色对白 + 剧情分镜" },
+      { key: "science", short: "sc", label: "🔬 科普解说", sub: "现象可视化 + 磁性旁白" },
+      { key: "tutorial", short: "tu", label: "🛠️ 实操教程", sub: "手部 POV + 单步拆解" },
+      { key: "game", short: "gm", label: "🎮 游戏高燃", sub: "CG 镜头语言 + 燃向台词" },
+    ];
+
+    const IMG_PROVIDERS = [
+      { key: "colab_auto", short: "ca", label: "🚀 Colab 同卡生图（智能分卡 · 0 API费）", desc: "G4/H100/A100-80G/L4(开Tela) 跑 MiniMax-H3-Image；A100-40G/关Tela的L4 跑 Qwen2.1 无审核。" },
+      { key: "colab_h3img", short: "ch", label: "🎨 Colab: MiniMax-H3-Image（6步写实）", desc: "强制 Colab 同卡跑 H3-Image（含 8 维质检，支持 G4/L4 Tela 与 H100/A100-80G）。" },
+      { key: "colab_qwen21", short: "cq", label: "🔓 Colab: Qwen2.1 无审核（全卡通吃）", desc: "带无审核 LoRA + 8 维质检，生图改图不乱拦。" },
+      { key: "flow_nb3", short: "fn", label: "🌊 Flow 网页 Nano Banana 3（0积分）", desc: "本机 Mac Chrome 静默画 2K 首帧；离线自动秒退 Nova/Vertex。" },
+      { key: "nova", short: "nv", label: "✨ Nova 云端多模型（扣积分）", desc: "NB3/Pro + Seedream 5.5 + 连败升档 GPT Image 2.5。" },
+      { key: "vertex", short: "vx", label: "☁️ Vertex AI 赠金通道", desc: "只消耗 GCP Vertex AI 赠金，不扣 Nova 积分。" },
+      { key: "nova_fallback", short: "nf", label: "🛡️ Vertex 优先 + Nova 自动兜底", desc: "先用 GCP 赠金，失败或受限时自动切 Nova。" },
+    ];
+
+    const GPU_CHANNELS = [
+      { key: "colab", short: "cb", label: "🚀 Google Colab（私有模型仓）", desc: "优先 0 秒复用热机；支持 Tela 加速与 Drive 高速 Range 拉盘。" },
+      { key: "nova", short: "nv", label: "✨ Nova 多模型 API（免抢卡）", desc: "24h 全并发免排队出片，按 Step 4 档位执行。" },
+      { key: "auto", short: "au", label: "🤖 免费云卡自动错峰（Colab ⇄ AMD）", desc: "有 Colab 热机先复用，满员自动与 AMD 交替抢卡。" },
+      { key: "amd", short: "am", label: "🔥 AMD Radeon Cloud 48G", desc: "跑 Wan2.2-14B + MuseTalk 1.5，内置 52 分钟熔断保护。" },
+      { key: "kaggle", short: "kg", label: "🆓 Kaggle CLI (T4×2 免费)", desc: "每周 30 小时零绑卡兜底通道。" },
+    ];
+
+    const COLAB_ENGINES = [
+      { key: "pi_h3_1_5", short: "p4", label: "⚡ pi-H3 1.5 原生音画（Colab首选 · 4步DWD）", desc: "主力 8.0s(192帧) / 快切 5.2s / 大卡高潮 10.1s；支持 Tela + RelayVSR 2×" },
+      { key: "ltx_2_5", short: "lx", label: "🎞️ LTX-2.5 Distilled FP8 原生音画（🟢 已上线）", desc: "8+3 步两阶段原生 48kHz 立体声，L4 实卡零 OOM 稳定出片" },
+      { key: "ltx_2_5_gguf", short: "lg", label: "📦 LTX-2.5 Distilled GGUF Q8_0（🟢 已上线）", desc: "GGUF Q8_0 轻量快出备选，L4 308s 级稳定原生音画" },
+      { key: "hybrid", short: "hy", label: "🎭 Wan2.2 智能混合（人声S2V / 兽脸I2V）", desc: "稳健兜底引擎，适合非人类角色或 AMD 节点" },
+      { key: "i2v_fast", short: "iv", label: "🎬 Wan2.2 纯极速 I2V", desc: "全片纯 I2V 画面 + 后期英文情绪配音" },
+    ];
+
+    const NOVA_VIDS = [
+      { key: "smart", short: "sm", label: "🌟 智能混排（默认 · ~450-650分）", desc: "说话 Seedance 2.0/H3(5s) + 动作 Kling 3.0(5s) + 空镜 Vidu Q3 Pro(4s)" },
+      { key: "flagship", short: "fl", label: "👑 全旗舰大片（~900-1300分）", desc: "全集顶级 Seedance 2.0 / Kling 4.0 / MiniMax H3 2K" },
+      { key: "budget", short: "bg", label: "⚡ 极速省流日更（~320-450分）", desc: "Vidu Q3 Pro + Seedance mini 高频低成本日更" },
+      { key: "free_nova", short: "fr", label: "🆓 Nova 专属档（VIP20 实测 0 分）", desc: "Wan2.2 720P 4s + 后期英文情绪配音" },
+    ];
+
+    const NOVA_LOCKS = [
+      { key: "lock_130", short: "l1", label: "🔒 Seedance 2.0" },
+      { key: "lock_211", short: "l2", label: "🔒 MiniMax H3" },
+      { key: "lock_290", short: "l3", label: "🔒 Kling 4.0" },
+      { key: "lock_105", short: "l4", label: "🔒 Kling 3.0" },
+      { key: "lock_270", short: "l5", label: "🔒 Vidu Q4" },
+      { key: "lock_95", short: "l6", label: "🔒 Vidu Q3 Pro" },
+    ];
+
+    const FLOW_TIERS = [
+      { key: "flow_smart", short: "fs", label: "🧠 全集省分混排（15–30分）", desc: "高潮 3 镜 Omni 旗舰 + 余镜 0 分低优，全免费超分 1080p" },
+      { key: "veo31_free", short: "ff", label: "🆓 全集 0 积分低优（0分）", desc: "2 路并发免费跑 Veo 3.1 + 免费 1080p" },
+      { key: "veo31_lite", short: "fl", label: "⚡ 全集快速 Veo Lite（5分/镜）", desc: "3 路高并发极速出片" },
+      { key: "omni_flash", short: "fo", label: "💎 全集旗舰 Omni 1.2（10分/镜）", desc: "最强动作连贯与原生音画表现" },
+    ];
+
+    const REMAKE_SCENARIOS = [
+      { key: "swap_person_scene", short: "ps", label: "🔥 爆款名场面：换人 + 换景", tag: "🟡 模块十一", desc: "保留原片动作、运镜与原声节奏，替换主角形象并重绘环境光影。" },
+      { key: "ecommerce_model", short: "ec", label: "🛍️ 电商穿搭展示：换模特 + 换影棚", tag: "🟡 模块十一", desc: "复用走位展示换海外模特与影棚打光（极小商标字需人工验收）。" },
+      { key: "dance_motion", short: "dm", label: "🕺 舞蹈 / 运镜动作复刻", tag: "🟡 模块十一", desc: "锁定全身肢体与运镜节拍，驱动目标角色神同步演绎。" },
+      { key: "scene_relight_only", short: "sr", label: "🌆 保人换景 + 物理重打光", tag: "🟡 模块十一", desc: "不换人物，仅替换场景并重算服装反光、肤色受光与地面阴影。" },
+    ];
+
+    function detectCloudLinkType(url) {
+      const u = (url || "").trim();
+      if (!u) return "支持 Google Drive 共享链、YouTube 链接或 HTTPS 直链";
+      if (/drive\.google\.com/i.test(u)) return "✅ Google Drive 直连（最稳 · 0小主机流量）";
+      if (/youtu\.be|youtube\.com/i.test(u)) return "✅ YouTube 链接（Colab 直接解析截取）";
+      if (/tiktok\.com|douyin\.com|xiaohongshu\.com|bilibili\.com/i.test(u)) return "⚠️ 平台分享链（防盗链时建议选本地上传更稳）";
+      if (/^https?:\/\//i.test(u)) return "✅ 通用 HTTPS 媒体链接";
+      return "❌ 请输入完整的 https:// 链接";
+    }
+
+    function dramaSteps() {
+      const d = state.drama;
+      const md = MODE_ITEMS.find(x => x.key === d.mode) || MODE_ITEMS[0];
+      const ip = IMG_PROVIDERS.find(x => x.key === d.imgProvider) || IMG_PROVIDERS[0];
+      const gc = GPU_CHANNELS.find(x => x.key === d.gpuChannel) || GPU_CHANNELS[0];
+      const eng = COLAB_ENGINES.find(x => x.key === d.colabEngine) || COLAB_ENGINES[0];
+      const nv = [...NOVA_VIDS, ...NOVA_LOCKS].find(x => x.key === d.novaVidMode) || NOVA_VIDS[0];
+      const fl = FLOW_TIERS.find(x => x.key === d.flowTier) || FLOW_TIERS[0];
+      const capMap = { cinema: "Cinema纯白", subtle: "Subtle柔金", hormozi: "Hormozi弹跳" };
+      const pubMap = { private_draft: "私密草稿", auto_queue: "矩阵队列", drive_only: "仅存云盘" };
+
+      return [
+        { id: "d1", step: "Step 1", title: "剧组、模式与画风", desc: "设定新剧归属剧组、4大垂类模式、19套画风与横竖屏比例", summary: `${d.series} · ${md.label.replace(/^.+\s/, "")} · ${d.aspect}${d.lockFace ? " · 锁脸" : ""}` },
+        { id: "d2", step: "Step 2", title: "生图通道与首帧模型", desc: "设定由谁画角色定妆与 2K 首帧（0 API费同卡 / Flow / Nova）", summary: ip.label.split("（")[0] },
+        { id: "d3", step: "Step 3", title: "算力通道与开源引擎", desc: "设定去哪家显卡/API 出片，及 pi-H3/LTX-2.5/Wan2.2、Tela 加速与定时抢卡", summary: `${gc.label.split("（")[0]}${(d.gpuChannel === "colab" || d.gpuChannel === "auto") ? " · " + eng.label.split("（")[0] + (d.telaEnabled ? " · Tela" : "") : ""}` },
+        { id: "d4", step: "Step 4", title: "Nova 视频档位与单模型锁", desc: "走 Nova API 时生效，控制混排省分档或强制锁定某一家模型", summary: d.gpuChannel === "nova" ? `${nv.label.split("（")[0]} (已生效)` : `${nv.label.split("（")[0]} (待命)` },
+        { id: "d5", step: "Step 5", title: "Google Flow 本机默认策略", desc: "设定本机 Mac Flow 通道的默认积分档位（全部免费超分 1080p）", summary: fl.label.split("（")[0] },
+        { id: "d6", step: "Step 6", title: "成片字幕、配乐与发布默认", desc: "设定默认字幕样式（纯白无高亮）、配乐风格、AI 标识与发布草稿策略", summary: `${capMap[d.captionStyle] || d.captionStyle} · ${d.aiDisclosure ? "AI标识开" : "关"} · ${pubMap[d.publishDefault] || d.publishDefault}` },
+      ];
+    }
+
+    function remakeSteps() {
+      const r = state.remake;
+      const sc = REMAKE_SCENARIOS.find(x => x.key === r.scenario) || REMAKE_SCENARIOS[0];
+      let refSum = "待选本地视频或贴链接";
+      if (r.refTab === "local" && r.refLocalFile) refSum = `本地：${r.refLocalFile.name} (${r.refLocalFile.durText})`;
+      else if (r.refTab === "cloud" && r.refCloudUrl.trim()) refSum = `云链已填`;
+
+      let charSum = "待选人物参考图";
+      if (r.charTab === "local") charSum = r.charLocalImg ? `本地图：${r.charLocalImg.name}` : "待选本地人物图";
+      else if (r.charTab === "cloud") charSum = r.charCloudUrl.trim() ? "云端人物图链" : "待贴人物图链接";
+      else if (r.charTab === "cast") charSum = r.charCastPick ? `复用角色库：${r.charCastPick}` : "角色库暂无锚图";
+      else if (r.charTab === "keep") charSum = "不换人（保留原片人物）";
+
+      const auMap = { keep_original: "复刻原声", en_tts_dub: "英文情绪配音", sfx_only: "仅留拟音" };
+      const capMap = { cinema: "Cinema纯白", subtle: "Subtle柔金", none: "无字幕纯净" };
+
+      return [
+        { id: "r1", step: "Step 1", title: "复刻场景 & 参考视频源", desc: "选爆款复刻类型，并选择本地视频预览校验或粘贴云端链接（限 2–15s）", summary: `${sc.label.split("：")[0]} · ${refSum}` },
+        { id: "r2", step: "Step 2", title: "目标人物图 & 新场景重打光", desc: "选择本地人物图、贴云端链接、只读复用角色库或保留原人，设置重打光方式", summary: `${charSum} · ${r.relightMode === "full_pbr" ? "全PBR重打光" : "柔光棚拍"}` },
+        { id: "r3", step: "Step 3", title: "动作 / 运镜 / 原声保留规则", desc: "设定保留原视频哪些动态要素，以及 Gemini 编译 Ref2VA 六段式提示词", summary: `${r.keepMotion ? "保动作" : ""}${r.keepCamera ? "+运镜" : ""} · ${auMap[r.audioMode]}` },
+        { id: "r4", step: "Step 4", title: "复刻算力后端与 2× 超分", desc: "设定 Colab G4/L4 Tela 裸金属推理（底座已上线）及 RelayVSR 2× 超分", summary: `${r.backend === "tela_auto" ? "⚡Tela NVFP4/INT4" : "🐍Diffusers"} · ${r.relayVsr2x ? "2×超分开" : "原画质"}` },
+        { id: "r5", step: "Step 5", title: "字幕包装、AI 标识与分发默认", desc: "设定复刻成片的字幕风格、国内/海外 AI 生成标识与默认分发去向", summary: `${capMap[r.captionStyle]} · ${r.aiLabel ? "AI标识开" : "关"}` },
+      ];
+    }
+
+    function openStylePicker() {
+      haptic("sel");
+      const q = new URLSearchParams({
+        entry: entryMode,
+        bot: botUsername,
+        series: state.drama.series,
+        current: state.drama.styleKey,
+      });
+      window.location.href = "index.html?" + q.toString();
+    }
+
+    function renderDramaStepBody(id) {
+      const d = state.drama;
+      const box = document.createElement("div");
+      box.style.display = "flex";
+      box.style.flexDirection = "column";
+      box.style.gap = "8px";
+
+      if (id === "d1") {
+        const sRow = document.createElement("div");
+        sRow.className = "h-scroll";
+        for (const s of ALL_SERIES) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill" + (d.series === s ? " active" : "");
+          b.textContent = s;
+          b.onclick = () => { d.series = s; haptic("sel"); renderAll(); };
+          sRow.appendChild(b);
+        }
+        box.appendChild(sRow);
+
+        const mGrid = document.createElement("div");
+        mGrid.className = "two-col";
+        for (const m of MODE_ITEMS) {
+          const sel = d.mode === m.key;
+          const c = document.createElement("div");
+          c.className = "opt-card" + (sel ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${m.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:2px;">${m.sub}</div>`;
+          c.onclick = () => { d.mode = m.key; haptic("sel"); renderAll(); };
+          mGrid.appendChild(c);
+        }
+        box.appendChild(mGrid);
+
+        const st = document.createElement("div");
+        st.className = "opt-card row-between";
+        st.innerHTML = `<div><div style="font-weight:700;">🎨 当前画风：${d.styleLabel}</div><div class="muted" style="font-size:11.5px;">打开 19 套实帧封面画风卡片墙切换</div></div><span class="chip chip-sky">换画风 →</span>`;
+        st.onclick = openStylePicker;
+        box.appendChild(st);
+
+        const row = document.createElement("div");
+        row.className = "two-col";
+        const ar = document.createElement("div");
+        ar.className = "opt-card row-between";
+        ar.innerHTML = `<span style="font-weight:700;">📐 比例</span><span style="color:#38bdf8;font-weight:800;">${d.aspect}</span>`;
+        ar.onclick = () => { d.aspect = d.aspect === "9:16" ? "16:9" : "9:16"; haptic("sel"); renderAll(); };
+        const lf = document.createElement("div");
+        lf.className = "opt-card row-between";
+        lf.innerHTML = `<span style="font-weight:700;">🔒 锁脸</span><span style="font-weight:800;color:${d.lockFace ? "#34d399" : "#94a3b8"};">${d.lockFace ? "开启" : "关闭"}</span>`;
+        lf.onclick = () => { d.lockFace = !d.lockFace; haptic("sel"); renderAll(); };
+        row.append(ar, lf);
+        box.appendChild(row);
+        return box;
+      }
+
+      if (id === "d2") {
+        for (const p of IMG_PROVIDERS) {
+          const sel = d.imgProvider === p.key;
+          const c = document.createElement("div");
+          c.className = "opt-card" + (sel ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${p.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:3px;">${p.desc}</div>`;
+          c.onclick = () => { d.imgProvider = p.key; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+        if (d.imgProvider === "nova" || d.imgProvider === "nova_fallback") {
+          const sub = document.createElement("div");
+          sub.className = "two-col";
+          for (const [k, lbl] of [["auto", "🤖 智能(NB3优先)"], ["nb3", "🍌 强制优先 NB3"]]) {
+            const c = document.createElement("div");
+            c.className = "opt-card" + (d.novaImgModel === k ? " selected" : "");
+            c.style.textAlign = "center";
+            c.style.fontWeight = "700";
+            c.textContent = lbl;
+            c.onclick = () => { d.novaImgModel = k; haptic("sel"); renderAll(); };
+            sub.appendChild(c);
+          }
+          box.appendChild(sub);
+        }
+        return box;
+      }
+
+      if (id === "d3") {
+        for (const g of GPU_CHANNELS) {
+          const sel = d.gpuChannel === g.key;
+          const c = document.createElement("div");
+          c.className = "opt-card" + (sel ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${g.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:3px;">${g.desc}</div>`;
+          c.onclick = () => { d.gpuChannel = g.key; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+        if (d.gpuChannel === "colab" || d.gpuChannel === "auto") {
+          const et = document.createElement("div");
+          et.style.fontWeight = "800";
+          et.style.fontSize = "12px";
+          et.style.marginTop = "4px";
+          et.textContent = "🎞️ Colab 开源视频引擎（5 选 1 · 原 /engine）";
+          box.appendChild(et);
+          for (const e of COLAB_ENGINES) {
+            const sel = d.colabEngine === e.key;
+            const c = document.createElement("div");
+            c.className = "opt-card" + (sel ? " selected" : "");
+            c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${e.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:3px;">${e.desc}</div>`;
+            c.onclick = () => { d.colabEngine = e.key; haptic("sel"); renderAll(); };
+            box.appendChild(c);
+          }
+          for (const ti of [
+            { k: "telaEnabled", lbl: "⚡ Tela 裸金属加速（🟢 已上线）", sub: "G4 NVFP4 / L4 INT4，A100/H100 自动回落 Diffusers" },
+            { k: "relayVsr2x", lbl: "✨ RelayVSR 2× 超分（🟢 已上线）", sub: "Tela 视频出片后同卡链式 2× 超清放大" },
+            { k: "dailyGrab10am", lbl: "⏰ 每日 10:00 定时抢卡保活 8h（🟢 已上线）", sub: "按 G4→H100→A100→L4，余额触底自动释放" },
+          ]) {
+            const row = document.createElement("div");
+            row.className = "opt-card row-between";
+            row.innerHTML = `<div><div style="font-weight:700;">${ti.lbl}</div><div class="muted" style="font-size:11.5px;">${ti.sub}</div></div><span class="chip ${d[ti.k] ? "chip-green" : ""}">${d[ti.k] ? "开启" : "关闭"}</span>`;
+            row.onclick = () => { d[ti.k] = !d[ti.k]; haptic("sel"); renderAll(); };
+            box.appendChild(row);
+          }
+        }
+        return box;
+      }
+
+      if (id === "d4") {
+        for (const v of NOVA_VIDS) {
+          const sel = d.novaVidMode === v.key;
+          const c = document.createElement("div");
+          c.className = "opt-card" + (sel ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${v.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:3px;">${v.desc}</div>`;
+          c.onclick = () => { d.novaVidMode = v.key; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+        const lkBtn = document.createElement("button");
+        lkBtn.type = "button";
+        lkBtn.className = "ghost-btn";
+        lkBtn.textContent = d.showLocks ? "▲ 收起 6 家单模型强制锁" : "▼ 展开 6 家单模型强制锁（进阶单测）";
+        lkBtn.onclick = () => { d.showLocks = !d.showLocks; renderAll(); };
+        box.appendChild(lkBtn);
+        if (d.showLocks || d.novaVidMode.startsWith("lock_")) {
+          const g = document.createElement("div");
+          g.className = "two-col";
+          for (const lk of NOVA_LOCKS) {
+            const sel = d.novaVidMode === lk.key;
+            const c = document.createElement("div");
+            c.className = "opt-card row-between" + (sel ? " selected" : "");
+            c.innerHTML = `<span style="font-weight:700;">${lk.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}`;
+            c.onclick = () => { d.novaVidMode = lk.key; haptic("sel"); renderAll(); };
+            g.appendChild(c);
+          }
+          box.appendChild(g);
+        }
+        return box;
+      }
+
+      if (id === "d5") {
+        const st = document.createElement("div");
+        st.className = "opt-card row-between";
+        st.style.cursor = "default";
+        st.innerHTML = `<span style="color:${liveFlowOn ? "#34d399" : "#94a3b8"};font-weight:800;">${liveFlowOn ? "🟢 本机 Mac Flow Worker 在线" : "⚪ 本机 Flow Worker 待命/离线"}</span><span class="muted" style="font-size:11.5px;">1080p 免费自动超分</span>`;
+        box.appendChild(st);
+        for (const f of FLOW_TIERS) {
+          const sel = d.flowTier === f.key;
+          const c = document.createElement("div");
+          c.className = "opt-card" + (sel ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${f.label}</span>${sel ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:3px;">${f.desc}</div>`;
+          c.onclick = () => { d.flowTier = f.key; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+        return box;
+      }
+
+      const capRow = document.createElement("div");
+      capRow.className = "three-col";
+      for (const [k, lbl] of [["cinema", "Cinema 纯白"], ["subtle", "Subtle 柔金"], ["hormozi", "Hormozi 弹跳"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card" + (d.captionStyle === k ? " selected" : "");
+        c.style.textAlign = "center";
+        c.style.fontWeight = "700";
+        c.textContent = lbl;
+        c.onclick = () => { d.captionStyle = k; haptic("sel"); renderAll(); };
+        capRow.appendChild(c);
+      }
+      box.appendChild(capRow);
+
+      const bgmRow = document.createElement("div");
+      bgmRow.className = "three-col";
+      for (const [k, lbl] of [["auto_match", "🎵 自动配乐"], ["epic_tension", "🔥 史诗紧张"], ["mute_bgm", "🔇 无底乐"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card" + (d.bgmMood === k ? " selected" : "");
+        c.style.textAlign = "center";
+        c.style.fontWeight = "700";
+        c.textContent = lbl;
+        c.onclick = () => { d.bgmMood = k; haptic("sel"); renderAll(); };
+        bgmRow.appendChild(c);
+      }
+      box.appendChild(bgmRow);
+
+      const aiRow = document.createElement("div");
+      aiRow.className = "opt-card row-between";
+      aiRow.innerHTML = `<div><div style="font-weight:700;">🛡️ 默认开启「AI 生成/辅助」合规标识</div><div class="muted" style="font-size:11.5px;">YouTube 简介透明声明 + 国内平台防限流</div></div><span class="chip ${d.aiDisclosure ? "chip-green" : ""}">${d.aiDisclosure ? "开" : "关"}</span>`;
+      aiRow.onclick = () => { d.aiDisclosure = !d.aiDisclosure; haptic("sel"); renderAll(); };
+      box.appendChild(aiRow);
+
+      const pubRow = document.createElement("div");
+      pubRow.className = "three-col";
+      for (const [k, lbl] of [["private_draft", "🔒 私密草稿"], ["auto_queue", "🚀 矩阵队列"], ["drive_only", "☁️ 仅存云盘"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card" + (d.publishDefault === k ? " selected" : "");
+        c.style.textAlign = "center";
+        c.style.fontWeight = "700";
+        c.textContent = lbl;
+        c.onclick = () => { d.publishDefault = k; haptic("sel"); renderAll(); };
+        pubRow.appendChild(c);
+      }
+      box.appendChild(pubRow);
+      return box;
+    }
+
+    function renderRemakeStepBody(id) {
+      const r = state.remake;
+      const box = document.createElement("div");
+      box.style.display = "flex";
+      box.style.flexDirection = "column";
+      box.style.gap = "9px";
+
+      if (id === "r1") {
+        for (const sc of REMAKE_SCENARIOS) {
+          const sel = r.scenario === sc.key;
+          const c = document.createElement("div");
+          c.className = "opt-card" + (sel ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${sc.label}</span><span class="chip chip-amber">${sel ? "✓ " : ""}${sc.tag}</span></div><div class="muted" style="font-size:11.5px;margin-top:3px;">${sc.desc}</div>`;
+          c.onclick = () => { r.scenario = sc.key; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+
+        const tabs = document.createElement("div");
+        tabs.className = "seg-bar two-col";
+        for (const [k, lbl] of [["local", "📱 本地视频预览校验"], ["cloud", "🔗 贴云端/平台链接"]]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "seg-btn" + (r.refTab === k ? " active" : "");
+          b.textContent = lbl;
+          b.onclick = () => { r.refTab = k; haptic("sel"); renderAll(); };
+          tabs.appendChild(b);
+        }
+        box.appendChild(tabs);
+
+        if (r.refTab === "local") {
+          const dz = document.createElement("div");
+          dz.className = "dropzone";
+          if (r.refLocalFile) {
+            dz.innerHTML = `
+              <video src="${r.refLocalFile.url}" controls muted playsinline style="width:100%;max-height:160px;border-radius:10px;background:#000;"></video>
+              <div class="row-between" style="font-size:12px;">
+                <span style="font-weight:700;">${r.refLocalFile.name} (${r.refLocalFile.sizeMB} MB · ${r.refLocalFile.durText})</span>
+                <span style="color:${r.refLocalFile.overLimit ? "#fcd34d" : "#34d399"};font-weight:800;">${r.refLocalFile.overLimit ? "⚠️ 超15s自动截取" : "✅ 2-15s合规"}</span>
+              </div>
+            `;
+          } else {
+            dz.innerHTML = `<div style="font-size:18px;">📹</div><div style="font-size:12.5px;font-weight:700;">选择本地参考视频预览并核验时长（限 2–15 秒）</div><div class="muted" style="font-size:11.5px;">保存配置后可在聊天框一键投喂该文件（零凭据暴露）</div>`;
+          }
+          const pb = document.createElement("button");
+          pb.type = "button";
+          pb.className = "mini-btn";
+          pb.textContent = r.refLocalFile ? "📂 重新选择本地视频" : "📂 从相册/本地选择 MP4 / MOV";
+          pb.onclick = () => document.getElementById("hiddenVideoInput").click();
+          dz.appendChild(pb);
+          box.appendChild(dz);
+        } else {
+          const inp = document.createElement("input");
+          inp.type = "url";
+          inp.className = "tg-input";
+          inp.placeholder = "粘贴 Google Drive / YouTube / HTTPS 视频链接";
+          inp.value = r.refCloudUrl;
+          const hint = document.createElement("div");
+          hint.className = "muted";
+          hint.style.fontSize = "11.5px";
+          hint.textContent = detectCloudLinkType(r.refCloudUrl);
+          inp.oninput = (e) => { r.refCloudUrl = e.target.value; hint.textContent = detectCloudLinkType(r.refCloudUrl); };
+          box.append(inp, hint);
+        }
+        return box;
+      }
+
+      if (id === "r2") {
+        const cTitle = document.createElement("div");
+        cTitle.style.fontSize = "12px";
+        cTitle.style.fontWeight = "800";
+        cTitle.textContent = "👤 目标人物参考图（--ref 角色图）";
+        box.appendChild(cTitle);
+
+        const cTabs = document.createElement("div");
+        cTabs.className = "seg-bar four-col";
+        for (const [k, lbl] of [["local", "📱 本地传图"], ["cloud", "🔗 图链接"], ["cast", "🗂️ 角色库"], ["keep", "👤 不换人"]]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "seg-btn" + (r.charTab === k ? " active" : "");
+          b.textContent = lbl;
+          b.onclick = () => { r.charTab = k; haptic("sel"); renderAll(); };
+          cTabs.appendChild(b);
+        }
+        box.appendChild(cTabs);
+
+        if (r.charTab === "local") {
+          const dz = document.createElement("div");
+          dz.className = "dropzone";
+          if (r.charLocalImg) {
+            dz.innerHTML = `<img src="${r.charLocalImg.url}" alt="actor" style="height:126px;width:auto;margin:0 auto;border-radius:10px;object-fit:cover;" /><div style="font-size:12px;font-weight:700;">${r.charLocalImg.name} (${r.charLocalImg.sizeKB} KB)</div>`;
+          } else {
+            dz.innerHTML = `<div style="font-size:18px;">🖼️</div><div style="font-size:12px;font-weight:700;">选择本地人物参考图（JPG / PNG / WebP）</div>`;
+          }
+          const pb = document.createElement("button");
+          pb.type = "button";
+          pb.className = "mini-btn";
+          pb.textContent = r.charLocalImg ? "📂 更换人物图" : "📂 从相册/本地选择图片";
+          pb.onclick = () => document.getElementById("hiddenCharImgInput").click();
+          dz.appendChild(pb);
+          box.appendChild(dz);
+        } else if (r.charTab === "cloud") {
+          const inp = document.createElement("input");
+          inp.type = "url";
+          inp.className = "tg-input";
+          inp.placeholder = "粘贴人物图片 Google Drive / HTTPS 链接";
+          inp.value = r.charCloudUrl;
+          inp.oninput = (e) => { r.charCloudUrl = e.target.value; };
+          box.appendChild(inp);
+        } else if (r.charTab === "cast") {
+          if (castListParam.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "opt-card muted";
+            empty.style.cursor = "default";
+            empty.textContent = "当前剧组暂无已存角色锚图，请改用「本地传图」或「图链接」。";
+            box.appendChild(empty);
+          } else {
+            for (const fn of castListParam) {
+              const sel = r.charCastPick === fn;
+              const c = document.createElement("div");
+              c.className = "opt-card row-between" + (sel ? " selected" : "");
+              c.innerHTML = `<span style="font-weight:700;">🗂️ ${fn}</span><span class="muted" style="font-size:11.5px;">${sel ? "✓ 已选" : "只读复用"}</span>`;
+              c.onclick = () => { r.charCastPick = fn; haptic("sel"); renderAll(); };
+              box.appendChild(c);
+            }
+          }
+        } else {
+          const kp = document.createElement("div");
+          kp.className = "opt-card selected";
+          kp.style.cursor = "default";
+          kp.innerHTML = `<div style="font-weight:700;">👤 保留原视频人物（不做人脸替换）</div><div class="muted" style="font-size:11.5px;margin-top:3px;">专注保留原片人物与动作，仅替换下方新场景与重打光效果。</div>`;
+          box.appendChild(kp);
+        }
+
+        const sTitle = document.createElement("div");
+        sTitle.style.fontSize = "12px";
+        sTitle.style.fontWeight = "800";
+        sTitle.style.marginTop = "4px";
+        sTitle.textContent = "🌆 新场景设定 & 物理重打光";
+        box.appendChild(sTitle);
+
+        const sTabs = document.createElement("div");
+        sTabs.className = "seg-bar three-col";
+        for (const [k, lbl] of [["prompt", "✍️ 文字描述"], ["local", "📱 本地场景图"], ["cloud", "🔗 场景图链"]]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "seg-btn" + (r.sceneTab === k ? " active" : "");
+          b.textContent = lbl;
+          b.onclick = () => { r.sceneTab = k; haptic("sel"); renderAll(); };
+          sTabs.appendChild(b);
+        }
+        box.appendChild(sTabs);
+
+        if (r.sceneTab === "prompt") {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "tg-input";
+          inp.placeholder = "例：赛博雨夜霓虹巷，潮湿地面反光，冷蓝轮廓光";
+          inp.value = r.scenePrompt;
+          inp.oninput = (e) => { r.scenePrompt = e.target.value; };
+          box.appendChild(inp);
+        } else if (r.sceneTab === "local") {
+          const dz = document.createElement("div");
+          dz.className = "dropzone";
+          if (r.sceneLocalImg) {
+            dz.innerHTML = `<img src="${r.sceneLocalImg.url}" alt="scene" style="height:96px;width:auto;margin:0 auto;border-radius:8px;object-fit:cover;" /><div style="font-size:12px;font-weight:700;">${r.sceneLocalImg.name}</div>`;
+          } else {
+            dz.innerHTML = `<div style="font-size:12px;font-weight:700;">🖼️ 选择本地新场景参考图（可选）</div>`;
+          }
+          const pb = document.createElement("button");
+          pb.type = "button";
+          pb.className = "mini-btn";
+          pb.textContent = "📂 选择本机场景图";
+          pb.onclick = () => document.getElementById("hiddenSceneImgInput").click();
+          dz.appendChild(pb);
+          box.appendChild(dz);
+        } else {
+          const inp = document.createElement("input");
+          inp.type = "url";
+          inp.className = "tg-input";
+          inp.placeholder = "粘贴场景图云端链接 (https://...)";
+          inp.value = r.sceneCloudUrl;
+          inp.oninput = (e) => { r.sceneCloudUrl = e.target.value; };
+          box.appendChild(inp);
+        }
+
+        const rl = document.createElement("div");
+        rl.className = "two-col";
+        for (const [k, lbl] of [["full_pbr", "✨ 服装+肤色+阴影全重打光"], ["studio_softbox", "💡 电商干净柔光棚拍"]]) {
+          const c = document.createElement("div");
+          c.className = "opt-card" + (r.relightMode === k ? " selected" : "");
+          c.style.fontWeight = "700";
+          c.textContent = lbl;
+          c.onclick = () => { r.relightMode = k; haptic("sel"); renderAll(); };
+          rl.appendChild(c);
+        }
+        box.appendChild(rl);
+        return box;
+      }
+
+      if (id === "r3") {
+        for (const [k, lbl] of [
+          ["keepMotion", "🕺 保留原视频人物动作轨迹（Ref2VA 核心）"],
+          ["keepCamera", "🎥 保留原视频运镜节奏与景别切换"],
+          ["sixPartPrompt", "🧠 Gemini 编译 Ref2VA 六段式规范词"],
+        ]) {
+          const row = document.createElement("div");
+          row.className = "opt-card row-between";
+          row.innerHTML = `<span style="font-weight:700;">${lbl}</span><span class="chip ${r[k] ? "chip-purple" : ""}">${r[k] ? "开" : "关"}</span>`;
+          row.onclick = () => { r[k] = !r[k]; haptic("sel"); renderAll(); };
+          box.appendChild(row);
+        }
+        for (const [k, lbl] of [
+          ["keep_original", "🎙️ 原生复刻原视频声音/节奏（🟡 模块十一）"],
+          ["en_tts_dub", "🇺🇸 替换英文情绪配音（🟢 现役 TTS）"],
+          ["sfx_only", "🔊 仅留环境拟音、剥离原人声（🟢 现役）"],
+        ]) {
+          const c = document.createElement("div");
+          c.className = "opt-card row-between" + (r.audioMode === k ? " selected" : "");
+          c.innerHTML = `<span style="font-weight:700;">${lbl}</span>${r.audioMode === k ? '<span style="color:#d8b4fe;font-weight:800;">✓</span>' : ""}`;
+          c.onclick = () => { r.audioMode = k; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+        return box;
+      }
+
+      if (id === "r4") {
+        for (const [k, lbl, desc] of [
+          ["tela_auto", "⚡ Tela 裸金属多参推理（🟢 底座已上线 · G4/L4）", "跑 MiniMax-H3 Ref2VA NVFP4/INT4，A100/H100 自动回落 Diffusers"],
+          ["diffusers_safe", "🐍 LakonLab + Diffusers 稳态链路", "通用 Python 兜底路线"],
+        ]) {
+          const c = document.createElement("div");
+          c.className = "opt-card" + (r.backend === k ? " selected" : "");
+          c.innerHTML = `<div class="row-between"><span style="font-weight:700;">${lbl}</span>${r.backend === k ? '<span style="color:#d8b4fe;font-weight:800;">✓</span>' : ""}</div><div class="muted" style="font-size:11.5px;margin-top:3px;">${desc}</div>`;
+          c.onclick = () => { r.backend = k; haptic("sel"); renderAll(); };
+          box.appendChild(c);
+        }
+        const vsr = document.createElement("div");
+        vsr.className = "opt-card row-between";
+        vsr.innerHTML = `<div><div style="font-weight:700;">✨ RelayVSR 2× 高清超分（🟢 底座已上线）</div><div class="muted" style="font-size:11.5px;">复刻出片后同卡链式 2× 超清放大</div></div><span class="chip ${r.relayVsr2x ? "chip-green" : ""}">${r.relayVsr2x ? "开" : "关"}</span>`;
+        vsr.onclick = () => { r.relayVsr2x = !r.relayVsr2x; haptic("sel"); renderAll(); };
+        box.appendChild(vsr);
+
+        const arRow = document.createElement("div");
+        arRow.className = "three-col";
+        for (const [k, lbl] of [["match_source", "📐 跟随原片"], ["9:16", "📱 9:16 竖屏"], ["16:9", "🖥️ 16:9 横屏"]]) {
+          const c = document.createElement("div");
+          c.className = "opt-card" + (r.outAspect === k ? " selected" : "");
+          c.style.textAlign = "center";
+          c.style.fontWeight = "700";
+          c.textContent = lbl;
+          c.onclick = () => { r.outAspect = k; haptic("sel"); renderAll(); };
+          arRow.appendChild(c);
+        }
+        box.appendChild(arRow);
+        return box;
+      }
+
+      const capRow = document.createElement("div");
+      capRow.className = "three-col";
+      for (const [k, lbl] of [["cinema", "Cinema 纯白"], ["subtle", "Subtle 柔金"], ["none", "无字幕纯净"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card" + (r.captionStyle === k ? " selected" : "");
+        c.style.textAlign = "center";
+        c.style.fontWeight = "700";
+        c.textContent = lbl;
+        c.onclick = () => { r.captionStyle = k; haptic("sel"); renderAll(); };
+        capRow.appendChild(c);
+      }
+      box.appendChild(capRow);
+
+      const aiRow = document.createElement("div");
+      aiRow.className = "opt-card row-between";
+      aiRow.innerHTML = `<div><div style="font-weight:700;">🛡️ 自动勾选「AI 生成/辅助创作」标识</div><div class="muted" style="font-size:11.5px;">符合国内标识办法与 YouTube 透明声明</div></div><span class="chip ${r.aiLabel ? "chip-green" : ""}">${r.aiLabel ? "开" : "关"}</span>`;
+      aiRow.onclick = () => { r.aiLabel = !r.aiLabel; haptic("sel"); renderAll(); };
+      box.appendChild(aiRow);
+
+      const pubRow = document.createElement("div");
+      pubRow.className = "three-col";
+      for (const [k, lbl] of [["private_draft", "🔒 私密草稿"], ["multi_queue", "🚀 矩阵队列"], ["drive_only", "☁️ 仅存云盘"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card" + (r.publishMode === k ? " selected" : "");
+        c.style.textAlign = "center";
+        c.style.fontWeight = "700";
+        c.textContent = lbl;
+        c.onclick = () => { r.publishMode = k; haptic("sel"); renderAll(); };
+        pubRow.appendChild(c);
+      }
+      box.appendChild(pubRow);
+      return box;
+    }
+
+    function sendToBot(payloadObj, deepLinkCode) {
+      haptic("ok");
+      if (tg && entryMode === "kb") {
+        try {
+          tg.sendData(JSON.stringify(payloadObj));
+          return;
+        } catch (e) {}
+      }
+      const url = "https://t.me/" + encodeURIComponent(botUsername) + "?start=" + encodeURIComponent(deepLinkCode);
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+        setTimeout(() => { try { tg.close(); } catch (e) {} }, 250);
+        return;
+      }
+      window.location.href = url;
+    }
+
+    function renderPostEditDrawer() {
+      const p = state.postEdit;
+      const root = document.getElementById("drawerContent");
+      root.innerHTML = "";
+
+      const info = document.createElement("div");
+      info.className = "opt-card";
+      info.style.cursor = "default";
+      info.innerHTML = `<div style="font-weight:700;">🎬 目标剧集：${liveTaskId || "最近一集任务"}</div><div class="muted" style="font-size:11.5px;">共 ${liveShotsTotal} 镜 · 选择续跑阶段或单镜精修动作</div>`;
+      root.appendChild(info);
+
+      const stTitle = document.createElement("div");
+      stTitle.className = "muted";
+      stTitle.style.fontSize = "12px";
+      stTitle.style.fontWeight = "700";
+      stTitle.textContent = "① 按阶段断点续跑（/resume）";
+      root.appendChild(stTitle);
+
+      const sg = document.createElement("div");
+      sg.className = "three-col";
+      for (const [k, lbl] of [["cont", "▶️ 断点续跑"], ["cast", "🎭 重做定妆"], ["kf", "🖼️ 重画首帧"], ["tts", "🎙️ 重配语音"], ["gpu", "🎬 重拍视频"], ["scratch", "🔁 整集重开"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card" + (p.resumeStage === k ? " selected" : "");
+        c.style.textAlign = "center";
+        c.style.fontWeight = "700";
+        c.textContent = lbl;
+        c.onclick = () => { p.resumeStage = k; haptic("sel"); renderPostEditDrawer(); };
+        sg.appendChild(c);
+      }
+      root.appendChild(sg);
+
+      const resBtn = document.createElement("button");
+      resBtn.type = "button";
+      resBtn.className = "btn-drama";
+      resBtn.textContent = `▶️ 对当前剧集执行：${p.resumeStage}`;
+      resBtn.onclick = () => {
+        sendToBot(
+          { action: "console_post_edit", op: "resume", stage: p.resumeStage, task_id: liveTaskId },
+          `pe_res_${p.resumeStage}`
+        );
+      };
+      root.appendChild(resBtn);
+
+      const shTitle = document.createElement("div");
+      shTitle.className = "muted";
+      shTitle.style.fontSize = "12px";
+      shTitle.style.fontWeight = "700";
+      shTitle.style.marginTop = "4px";
+      shTitle.textContent = "② 单镜精修（/fixlip · /flow · /remix）";
+      root.appendChild(shTitle);
+
+      const strip = document.createElement("div");
+      strip.className = "h-scroll";
+      for (let i = 1; i <= liveShotsTotal; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill" + (p.selectedShot === i ? " active" : "");
+        b.textContent = `镜${i}`;
+        b.onclick = () => { p.selectedShot = i; haptic("sel"); renderPostEditDrawer(); };
+        strip.appendChild(b);
+      }
+      root.appendChild(strip);
+
+      const ag = document.createElement("div");
+      ag.className = "two-col";
+      for (const [k, lbl] of [["fixlip", "👄 单镜修嘴型"], ["flow_one", "🌊 Flow 精修该镜"]]) {
+        const c = document.createElement("div");
+        c.className = "opt-card row-between" + (p.shotAction === k ? " selected" : "");
+        c.innerHTML = `<span style="font-weight:700;">${lbl}</span>${p.shotAction === k ? '<span style="color:#38bdf8;font-weight:800;">✓</span>' : ""}`;
+        c.onclick = () => { p.shotAction = k; haptic("sel"); renderPostEditDrawer(); };
+        ag.appendChild(c);
+      }
+      root.appendChild(ag);
+
+      const shotBtn = document.createElement("button");
+      shotBtn.type = "button";
+      shotBtn.className = "btn-remake";
+      shotBtn.textContent = `🛠️ 对第 ${p.selectedShot} 镜发起：${p.shotAction === "fixlip" ? "单镜修嘴型" : "Flow 精修"}`;
+      shotBtn.onclick = () => {
+        sendToBot(
+          { action: "console_post_edit", op: p.shotAction, shot_id: p.selectedShot, task_id: liveTaskId },
+          `pe_${p.shotAction === "fixlip" ? "flp" : "flw"}_${p.selectedShot}`
+        );
+      };
+      root.appendChild(shotBtn);
+    }
+
+    function submitCurrentTab() {
+      if (state.activeTab === "drama") {
+        const d = state.drama;
+        const md = MODE_ITEMS.find(x => x.key === d.mode) || MODE_ITEMS[0];
+        const ip = IMG_PROVIDERS.find(x => x.key === d.imgProvider) || IMG_PROVIDERS[0];
+        const gc = GPU_CHANNELS.find(x => x.key === d.gpuChannel) || GPU_CHANNELS[0];
+        const eng = COLAB_ENGINES.find(x => x.key === d.colabEngine) || COLAB_ENGINES[0];
+        const nv = [...NOVA_VIDS, ...NOVA_LOCKS].find(x => x.key === d.novaVidMode) || NOVA_VIDS[0];
+        const fl = FLOW_TIERS.find(x => x.key === d.flowTier) || FLOW_TIERS[0];
+        const imShort = d.novaImgModel === "nb3" ? "n" : "a";
+        const arShort = d.aspect === "16:9" ? "w" : "v";
+        const flags =
+          (d.lockFace ? "1" : "0") +
+          (d.telaEnabled ? "1" : "0") +
+          (d.relayVsr2x ? "1" : "0") +
+          (d.dailyGrab10am ? "1" : "0") +
+          (d.aiDisclosure ? "1" : "0");
+        const capS = d.captionStyle === "subtle" ? "s" : (d.captionStyle === "hormozi" ? "h" : "c");
+        const bgmS = d.bgmMood === "epic_tension" ? "e" : (d.bgmMood === "mute_bgm" ? "m" : "a");
+        const pubS = d.publishDefault === "auto_queue" ? "q" : (d.publishDefault === "drive_only" ? "d" : "p");
+        const code = `cf_${md.short}_${arShort}_${ip.short}_${imShort}_${gc.short}_${eng.short}_${nv.short}_${fl.short}_${flags}_${capS}${bgmS}${pubS}`;
+        const payload = {
+          action: "save_drama_console",
+          series: d.series,
+          mode: d.mode,
+          aspect_ratio: d.aspect,
+          lock_face: d.lockFace,
+          img_provider: d.imgProvider,
+          nova_img_model: d.novaImgModel,
+          gpu_pref: d.gpuChannel,
+          engine_route: d.colabEngine,
+          tela_enabled: d.telaEnabled,
+          relay_vsr_2x: d.relayVsr2x,
+          daily_grab_10am: d.dailyGrab10am,
+          nova_video_mode: d.novaVidMode,
+          flow_default_tier: d.flowTier,
+          caption_style: d.captionStyle,
+          bgm_mood: d.bgmMood,
+          ai_disclosure: d.aiDisclosure,
+          publish_default: d.publishDefault,
+        };
+        sendToBot(payload, code);
+        return;
+      }
+
+      const r = state.remake;
+      const sc = REMAKE_SCENARIOS.find(x => x.key === r.scenario) || REMAKE_SCENARIOS[0];
+      const refT = r.refTab === "cloud" ? "c" : "l";
+      const chT = r.charTab === "cloud" ? "c" : (r.charTab === "cast" ? "k" : (r.charTab === "keep" ? "n" : "l"));
+      const rlS = r.relightMode === "studio_softbox" ? "s" : "p";
+      const auS = r.audioMode === "en_tts_dub" ? "e" : (r.audioMode === "sfx_only" ? "s" : "o");
+      const bkS = r.backend === "diffusers_safe" ? "d" : "t";
+      const arS = r.outAspect === "16:9" ? "w" : (r.outAspect === "9:16" ? "v" : "m");
+      const capS = r.captionStyle === "subtle" ? "s" : (r.captionStyle === "none" ? "n" : "c");
+      const pubS = r.publishMode === "multi_queue" ? "q" : (r.publishMode === "drive_only" ? "d" : "p");
+      const rFlags = (r.keepMotion ? "1" : "0") + (r.keepCamera ? "1" : "0") + (r.relayVsr2x ? "1" : "0") + (r.aiLabel ? "1" : "0");
+      const code = `rm_${sc.short}_${refT}${chT}_${rlS}${auS}_${bkS}${arS}_${rFlags}_${capS}${pubS}`;
+      const payload = {
+        action: "save_remake_console",
+        scenario: r.scenario,
+        ref_input_type: r.refTab,
+        ref_local_name: r.refLocalFile ? r.refLocalFile.name : "",
+        ref_cloud_url: r.refCloudUrl.trim(),
+        char_input_type: r.charTab,
+        char_local_name: r.charLocalImg ? r.charLocalImg.name : "",
+        char_cloud_url: r.charCloudUrl.trim(),
+        char_cast_pick: r.charCastPick,
+        scene_input_type: r.sceneTab,
+        scene_prompt: r.scenePrompt.trim(),
+        scene_local_name: r.sceneLocalImg ? r.sceneLocalImg.name : "",
+        scene_cloud_url: r.sceneCloudUrl.trim(),
+        relight_mode: r.relightMode,
+        keep_motion: r.keepMotion,
+        keep_camera: r.keepCamera,
+        audio_mode: r.audioMode,
+        six_part_prompt: r.sixPartPrompt,
+        backend: r.backend,
+        relay_vsr_2x: r.relayVsr2x,
+        out_aspect: r.outAspect,
+        caption_style: r.captionStyle,
+        ai_label: r.aiLabel,
+        publish_mode: r.publishMode,
+      };
+      sendToBot(payload, code);
+    }
+
+    function renderAll() {
+      const isDrama = state.activeTab === "drama";
+      const openSet = isDrama ? state.openDrama : state.openRemake;
+      const steps = isDrama ? dramaSteps() : remakeSteps();
+
+      document.getElementById("tabBtnDrama").className = "tab-btn" + (isDrama ? " active-drama" : "");
+      document.getElementById("tabBtnRemake").className = "tab-btn" + (!isDrama ? " active-remake" : "");
+
+      const drawer = document.getElementById("postEditDrawer");
+      drawer.classList.toggle("open", state.drawerOpen);
+      if (state.drawerOpen) renderPostEditDrawer();
+
+      const live = [];
+      if (isDrama) {
+        live.push('<span class="chip chip-green">✅ 纯拍前配置 (0扣费)</span>');
+        if (liveHot) live.push(`<span class="chip chip-sky">🔥 热机 ${liveHot}</span>`);
+        if (liveCu) live.push(`<span class="chip chip-sky">${liveCu} CU</span>`);
+        if (liveBal) live.push(`<span class="chip chip-amber">Nova ${liveBal}${liveVip ? " · VIP" + liveVip : ""}</span>`);
+      } else {
+        live.push('<span class="chip chip-purple">🔒 独立复刻工作区 (07_remake_tasks/)</span>');
+        live.push('<span class="chip chip-amber">Ref2VA 限 2–15s</span>');
+      }
+      document.getElementById("liveStatus").innerHTML = live.join("");
+
+      const root = document.getElementById("contentRoot");
+      root.innerHTML = "";
+
+      const bar = document.createElement("div");
+      bar.className = "row-between";
+      bar.innerHTML = `<span class="muted" style="font-size:12px;font-weight:700;">${isDrama ? "默认全收缩 · 点哪步展开哪步" : "模块十一独立配置 · 默认全收缩"}</span>`;
+      const expBtn = document.createElement("button");
+      expBtn.type = "button";
+      const allOpen = openSet.size === steps.length;
+      expBtn.className = "link-btn";
+      expBtn.textContent = allOpen ? "▲ 全部收起" : "▼ 全部展开";
+      expBtn.onclick = () => {
+        if (allOpen) openSet.clear();
+        else steps.forEach(s => openSet.add(s.id));
+        renderAll();
+      };
+      bar.appendChild(expBtn);
+      root.appendChild(bar);
+
+      for (const s of steps) {
+        const isOpen = openSet.has(s.id);
+        const wrap = document.createElement("div");
+        wrap.className = "step-box" + (isOpen ? " is-open" : "");
+        const head = document.createElement("button");
+        head.type = "button";
+        head.className = "step-head";
+        head.innerHTML = `
+          <div style="flex:1;min-width:0;">
+            <div><span class="step-badge ${isDrama ? "step-badge-drama" : "step-badge-remake"}">${s.step}</span><span class="step-title">${s.title}</span></div>
+            <div class="step-desc">${s.desc}</div>
+            <div><span class="summary-chip ${isDrama ? "" : "remake"}">当前：${s.summary}</span></div>
+          </div>
+          <span class="step-chevron">▾</span>
+        `;
+        head.onclick = () => {
+          if (openSet.has(s.id)) openSet.delete(s.id);
+          else openSet.add(s.id);
+          haptic("sel");
+          renderAll();
+        };
+        wrap.appendChild(head);
+        if (isOpen) {
+          const bDiv = document.createElement("div");
+          bDiv.className = "step-body";
+          bDiv.appendChild(isDrama ? renderDramaStepBody(s.id) : renderRemakeStepBody(s.id));
+          wrap.appendChild(bDiv);
+        }
+        root.appendChild(wrap);
+      }
+
+      if (isDrama) {
+        const sep = document.createElement("div");
+        sep.className = "sep-box";
+        const entry = document.createElement("div");
+        entry.className = "opt-card row-between";
+        entry.innerHTML = `<div><div style="font-weight:800;color:#fcd34d;">🛠️ 独立工具 · 单集售后精修 / 断点续跑</div><div class="muted" style="font-size:11.5px;">已从拍前配置剥离 · 仅对已有剧集续跑或单镜修嘴</div></div><span class="chip chip-amber">打开 ↗</span>`;
+        entry.onclick = () => { state.drawerOpen = true; haptic("sel"); renderAll(); };
+        sep.appendChild(entry);
+        root.appendChild(sep);
+      }
+
+      const btn = document.getElementById("confirmBtn");
+      if (isDrama) {
+        document.getElementById("summaryLine").innerHTML = "仅保存 <b>Step 1–6 默认配置</b>（0 扣费，绝不触发开拍）";
+        btn.className = "btn-drama";
+        btn.textContent = "✅ 保存全部短剧默认配置（0 扣费）";
+      } else {
+        document.getElementById("summaryLine").innerHTML = "独立存入 <b>07_remake_tasks/</b>，绝不污染短剧剧组";
+        btn.className = "btn-remake";
+        btn.textContent = "🎭 保存视频复刻配置";
+      }
+    }
+
+    document.getElementById("hiddenVideoInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const vid = document.createElement("video");
+      vid.preload = "metadata";
+      vid.onloadedmetadata = () => {
+        const dur = Number(vid.duration || 0);
+        state.remake.refLocalFile = {
+          name: f.name,
+          sizeMB: (f.size / (1024 * 1024)).toFixed(1),
+          durText: dur > 0 ? `${dur.toFixed(1)}s` : "已选",
+          overLimit: dur > 15.5,
+          url,
+        };
+        state.openRemake.add("r1");
+        renderAll();
+      };
+      vid.onerror = () => {
+        state.remake.refLocalFile = { name: f.name, sizeMB: (f.size / (1024 * 1024)).toFixed(1), durText: "已选", overLimit: false, url };
+        state.openRemake.add("r1");
+        renderAll();
+      };
+      vid.src = url;
+    });
+
+    document.getElementById("hiddenCharImgInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      state.remake.charLocalImg = { name: f.name, sizeKB: Math.max(1, Math.round(f.size / 1024)), url: URL.createObjectURL(f) };
+      state.openRemake.add("r2");
+      renderAll();
+    });
+
+    document.getElementById("hiddenSceneImgInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      state.remake.sceneLocalImg = { name: f.name, sizeKB: Math.max(1, Math.round(f.size / 1024)), url: URL.createObjectURL(f) };
+      state.openRemake.add("r2");
+      renderAll();
+    });
+
+    document.getElementById("tabBtnDrama").onclick = () => { state.activeTab = "drama"; state.drawerOpen = false; haptic("sel"); renderAll(); };
+    document.getElementById("tabBtnRemake").onclick = () => { state.activeTab = "remake"; state.drawerOpen = false; haptic("sel"); renderAll(); };
+    document.getElementById("themeBtn").onclick = () => { document.body.classList.toggle("tg-light"); haptic("sel"); };
+    document.getElementById("closeDrawerBtn").onclick = () => { state.drawerOpen = false; renderAll(); };
+    document.getElementById("confirmBtn").onclick = submitCurrentTab;
+
+    renderAll();
+  </script>
+</body>
+</html>
