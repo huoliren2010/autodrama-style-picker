@@ -553,8 +553,8 @@
     ];
 
     const IMG_PROVIDERS = [
-      { key: "colab_auto", short: "ca", label: "🚀 Colab 同卡生图（智能分卡 · 0 API费）", desc: "G4/H100/A100-80G/L4(开Tela) 跑 MiniMax-H3-Image；A100-40G/关Tela的L4 跑 Qwen2.1 无审核。" },
-      { key: "colab_h3img", short: "ch", label: "🎨 Colab: MiniMax-H3-Image（6步写实）", desc: "强制 Colab 同卡跑 H3-Image（含 8 维质检，支持 G4/L4 Tela 与 H100/A100-80G）。" },
+      { key: "colab_auto", short: "ca", label: "🚀 Colab 同卡生图（智能分卡 · 0 API费）", desc: "全系非 T4 显卡默认优先 MiniMax-H3-Image（G4/L4 走 Tela，H100/A100 走轻量 INT8-ConvRot + 共享 TE）；需无审核可手动切 Qwen2.1。" },
+      { key: "colab_h3img", short: "ch", label: "🎨 Colab: MiniMax-H3-Image（6步写实）", desc: "强制 Colab 同卡跑 H3-Image（含 8 维质检，G4/L4 走 Tela，H100/A100 走轻量 INT8-ConvRot）。" },
       { key: "colab_qwen21", short: "cq", label: "🔓 Colab: Qwen2.1 无审核（全卡通吃）", desc: "带无审核 LoRA + 8 维质检，生图改图不乱拦。" },
       { key: "flow_nb3", short: "fn", label: "🌊 Flow 网页 Nano Banana 3（0积分）", desc: "本机 Mac Chrome 静默画 2K 首帧；离线自动秒退 Nova/Vertex。" },
       { key: "nova", short: "nv", label: "✨ Nova 云端多模型（扣积分）", desc: "NB3/Pro + Seedream 5.5 + 连败升档 GPT Image 2.5。" },
