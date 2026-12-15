@@ -556,6 +556,10 @@
       { key: "colab_auto", short: "ca", label: "🚀 Colab 同卡生图（智能分卡 · 0 API费）", desc: "全系非 T4 显卡默认优先 MiniMax-H3-Image（G4/L4 走 Tela，H100/A100 走轻量 INT8-ConvRot + 共享 TE）；需无审核可手动切 Qwen2.1。" },
       { key: "colab_h3img", short: "ch", label: "🎨 Colab: MiniMax-H3-Image（6步写实）", desc: "强制 Colab 同卡跑 H3-Image（含 8 维质检，G4/L4 走 Tela，H100/A100 走轻量 INT8-ConvRot）。" },
       { key: "colab_qwen21", short: "cq", label: "🔓 Colab: Qwen2.1 无审核（全卡通吃）", desc: "带无审核 LoRA + 8 维质检，生图改图不乱拦。" },
+      { key: "colab_flux2_klein", short: "fk", label: "⚡ Colab: FLUX.2-klein-4B（4步极速·Apache2.0）", desc: "原生多图参考 + 4 步蒸馏，L4/A100/G4 全卡免量化 BF16 常驻秒出。" },
+      { key: "colab_ideogram46", short: "id", label: "✍️ Colab: Ideogram 4.6-dev（12步强一致&文字）", desc: "原生多图参考 + Snapback 防背景漂移 + 顶级英文排版，L4 自动走 NF4/FP8 离线量化包。" },
+      { key: "colab_moss_sft", short: "ms", label: "💎 Colab: MOSS-Image-SFT 全能版（顶级人像）", desc: "定妆照 8 步 DMD LoRA 加速 + 分镜切 Edit LoRA KV-Cache 多图参考；L4 自动走 INT8-ConvRot。" },
+      { key: "colab_moss_hybrid", short: "mh", label: "🔥 Colab: MOSS 定妆 + Klein 分镜混搭", desc: "先用 MOSS-Image-SFT 刷出顶级人物定妆照，再交 FLUX.2-klein-4B 4 步多参考极速锁脸拍全集分镜。" },
       { key: "flow_nb3", short: "fn", label: "🌊 Flow 网页 Nano Banana 3（0积分）", desc: "本机 Mac Chrome 静默画 2K 首帧；离线自动秒退 Nova/Vertex。" },
       { key: "nova", short: "nv", label: "✨ Nova 云端多模型（扣积分）", desc: "NB3/Pro + Seedream 5.5 + 连败升档 GPT Image 2.5。" },
       { key: "vertex", short: "vx", label: "☁️ Vertex AI 赠金通道", desc: "只消耗 GCP Vertex AI 赠金，不扣 Nova 积分。" },
@@ -602,10 +606,10 @@
     ];
 
     const REMAKE_SCENARIOS = [
-      { key: "swap_person_scene", short: "ps", label: "🔥 爆款名场面：换人 + 换景", tag: "🟡 模块十一", desc: "保留原片动作、运镜与原声节奏，替换主角形象并重绘环境光影。" },
-      { key: "ecommerce_model", short: "ec", label: "🛍️ 电商穿搭展示：换模特 + 换影棚", tag: "🟡 模块十一", desc: "复用走位展示换海外模特与影棚打光（极小商标字需人工验收）。" },
-      { key: "dance_motion", short: "dm", label: "🕺 舞蹈 / 运镜动作复刻", tag: "🟡 模块十一", desc: "锁定全身肢体与运镜节拍，驱动目标角色神同步演绎。" },
-      { key: "scene_relight_only", short: "sr", label: "🌆 保人换景 + 物理重打光", tag: "🟡 模块十一", desc: "不换人物，仅替换场景并重算服装反光、肤色受光与地面阴影。" },
+      { key: "swap_person_scene", short: "ps", label: "🔥 爆款名场面：换人 + 换景", tag: "🟢 已上线", desc: "保留原片动作、运镜与原声节奏，替换主角形象并重绘环境光影。" },
+      { key: "ecommerce_model", short: "ec", label: "🛍️ 电商穿搭展示：换模特 + 换影棚", tag: "🟢 已上线", desc: "复用走位展示换海外模特与影棚打光（极小商标字需人工验收）。" },
+      { key: "dance_motion", short: "dm", label: "🕺 舞蹈 / 运镜动作复刻", tag: "🟢 已上线", desc: "锁定全身肢体与运镜节拍，驱动目标角色神同步演绎。" },
+      { key: "scene_relight_only", short: "sr", label: "🌆 保人换景 + 物理重打光", tag: "🟢 已上线", desc: "不换人物，仅替换场景并重算服装反光、肤色受光与地面阴影。" },
     ];
 
     function detectCloudLinkType(url) {
@@ -1460,9 +1464,9 @@
         btn.className = "btn-drama";
         btn.textContent = "✅ 保存全部短剧默认配置（0 扣费）";
       } else {
-        document.getElementById("summaryLine").innerHTML = "独立存入 <b>07_remake_tasks/</b>，绝不污染短剧剧组";
+        document.getElementById("summaryLine").innerHTML = "独立存入 <b>07_remake_tasks/</b> · 云端链接自动开跑，本地素材回聊天框发送";
         btn.className = "btn-remake";
-        btn.textContent = "🎭 保存视频复刻配置";
+        btn.textContent = "🎭 保存配置并开始复刻（本地素材回聊天框发送）";
       }
     }
 
