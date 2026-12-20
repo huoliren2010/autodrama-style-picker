@@ -521,7 +521,7 @@
         imgProvider: params.get("img") || "colab_auto",
         novaImgModel: params.get("imdl") || "auto",
         gpuChannel: params.get("gpu") || "colab",
-        colabEngine: params.get("eng") || "pi_h3_1_5",
+        colabEngine: params.get("eng") || "auto_gpu",
         telaEnabled: params.get("tela") !== "0",
         relayVsr2x: params.get("vsr") === "1",
         dailyGrab10am: params.get("grab") !== "0",
@@ -605,7 +605,8 @@
     ];
 
     const COLAB_ENGINES = [
-      { key: "pi_h3_1_5", short: "p4", label: "⚡ pi-H3 1.5 原生音画（Colab首选 · 4步DWD）", desc: "主力 8.0s / 快切 5.2s / 高潮 10.1s；支持 Tela + RelayVSR 2×" },
+      { key: "auto_gpu", short: "ag", label: "🧠 智能按卡切引擎（默认 · 防人脸液化）", desc: "L4→LTX-2.5 FP8 / A100-40G→LTX-2.5 INT8-ConvRot / ≥60G大卡→pi-H3 1.5" },
+      { key: "pi_h3_1_5", short: "p4", label: "⚡ pi-H3 1.5 原生音画（锁定 · 4步DWD）", desc: "主力 8.0s / 快切 5.2s / 高潮 10.1s；支持 Tela + 保真超分" },
       { key: "ltx_2_5", short: "lx", label: "🎞️ LTX-2.5 Distilled FP8 原生音画（🟢 已上线）", desc: "8+3 步两阶段原生 48kHz 立体声，L4 稳态零 OOM" },
       { key: "ltx_2_5_gguf", short: "lg", label: "📦 LTX-2.5 Distilled GGUF Q8_0（🟢 已上线）", desc: "GGUF Q8_0 轻量快出备选" },
       { key: "hybrid", short: "hy", label: "🎭 Wan2.2 智能混合（人声S2V / 兽脸I2V）", desc: "稳健兜底引擎，适合非人类角色或 AMD 节点" },
@@ -679,7 +680,7 @@
       } else if (presetKey === "colab_pro") {
         state.drama.imgProvider = "colab_moss_hybrid";
         state.drama.gpuChannel = "colab";
-        state.drama.colabEngine = "pi_h3_1_5";
+        state.drama.colabEngine = "auto_gpu";
         state.drama.telaEnabled = true;
         state.drama.relayVsr2x = false;
       }
@@ -950,7 +951,7 @@
         }
 
         const cb = root.querySelector("#colabEngBox");
-        cb.innerHTML = `<div class="bento-hd"><span>🎞️ Colab 5 档开源视频引擎 & 硬件加速</span></div>`;
+        cb.innerHTML = `<div class="bento-hd"><span>🎞️ Colab 6 档开源视频引擎 & 硬件加速</span></div>`;
         for (const e of COLAB_ENGINES) {
           const sel = d.colabEngine === e.key;
           const c = document.createElement("button");
