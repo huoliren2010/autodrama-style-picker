@@ -523,7 +523,7 @@
         gpuChannel: params.get("gpu") || "colab",
         colabEngine: params.get("eng") || "pi_h3_1_5",
         telaEnabled: params.get("tela") !== "0",
-        relayVsr2x: params.get("vsr") !== "0",
+        relayVsr2x: params.get("vsr") === "1",
         dailyGrab10am: params.get("grab") !== "0",
         novaVidMode: params.get("vid") || "smart",
         showLocks: false,
@@ -557,7 +557,7 @@
         audioMode: params.get("rm_au") || "keep_original",
         sixPartPrompt: true,
         backend: params.get("rm_bk") || "tela_auto",
-        relayVsr2x: params.get("rm_vsr") !== "0",
+        relayVsr2x: params.get("rm_vsr") === "1",
         outAspect: params.get("rm_ar") || "match_source",
         captionStyle: params.get("rm_cap") || "cinema",
         aiLabel: params.get("rm_ai") !== "0",
@@ -681,7 +681,7 @@
         state.drama.gpuChannel = "colab";
         state.drama.colabEngine = "pi_h3_1_5";
         state.drama.telaEnabled = true;
-        state.drama.relayVsr2x = true;
+        state.drama.relayVsr2x = false;
       }
       haptic("sel");
       renderAll();
