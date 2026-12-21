@@ -729,7 +729,7 @@
       const r = state.remake;
       const rNodes = [
         { id: 1, step: "📹 素材", name: "参考片+人物", meta: r.refTab === "local" ? (r.refLocalFile ? r.refLocalFile.name : "本地2-15s") : "云链" },
-        { id: 2, step: "④ 重打光", name: "换人换景·Tela", meta: r.backend === "tela_auto" ? "⚡Tela+2×" : "🐍Diffusers" },
+        { id: 2, step: "④ 重打光", name: "换人换景·引擎", meta: r.backend === "flow_recreate" ? "🌊Flow" : (r.backend === "tela_auto" ? "⚡Tela" : "🐍Diffusers") },
         { id: 3, step: "⑤⑥ 交付", name: "包装·分发", meta: r.captionStyle },
       ];
       rail.innerHTML = rNodes.map(n => `
@@ -1266,7 +1266,7 @@
           c.onclick = () => { r.audioMode = k; haptic("sel"); renderAll(); };
           eb.appendChild(c);
         }
-        for (const [k, lbl] of [["tela_auto", "⚡ Tela NVFP4/INT4 (G4/L4)"], ["diffusers_safe", "🐍 Diffusers 稳态"]]) {
+        for (const [k, lbl] of [["flow_recreate", "🌊 Flow 高清二创 (0积分Veo/Omni)"], ["tela_auto", "⚡ Tela NVFP4/INT4 (G4/L4)"], ["diffusers_safe", "🐍 Diffusers 稳态"]]) {
           const c = document.createElement("button");
           c.type = "button";
           c.className = "opt-card row-between" + (r.backend === k ? " selected" : "");
@@ -1501,7 +1501,7 @@
       const chT = r.charTab === "cloud" ? "c" : (r.charTab === "cast" ? "k" : (r.charTab === "keep" ? "n" : "l"));
       const rlS = r.relightMode === "studio_softbox" ? "s" : "p";
       const auS = r.audioMode === "en_tts_dub" ? "e" : (r.audioMode === "sfx_only" ? "s" : "o");
-      const bkS = r.backend === "diffusers_safe" ? "d" : "t";
+      const bkS = r.backend === "flow_recreate" ? "f" : (r.backend === "diffusers_safe" ? "d" : "t");
       const arS = r.outAspect === "16:9" ? "w" : (r.outAspect === "9:16" ? "v" : "m");
       const capS = r.captionStyle === "subtle" ? "s" : (r.captionStyle === "none" ? "n" : "c");
       const pubS = r.publishMode === "multi_queue" ? "q" : (r.publishMode === "drive_only" ? "d" : "p");
