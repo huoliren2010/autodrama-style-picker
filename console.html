@@ -560,7 +560,7 @@
         relayVsr2x: params.get("rm_vsr") === "1",
         outAspect: params.get("rm_ar") || "match_source",
         captionStyle: params.get("rm_cap") || "cinema",
-        aiLabel: params.get("rm_ai") !== "0",
+        aiLabel: params.get("rm_ai") === "1",
         publishMode: params.get("rm_pub") || "private_draft",
       },
     };
