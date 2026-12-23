@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Auto-Drama · 3D 白模与深度改皮指南（A / B / C / D 实测对比）</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #172334;
+    --surface-2: #1f2f45;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #2563eb;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --border: rgba(148, 163, 184, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", sans-serif;
+    line-height: 1.58;
+    font-size: 14px;
+    min-height: 100vh;
+    padding-bottom: 56px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-inner { max-width: 1020px; margin: 0 auto; padding: 12px 14px 10px; }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .nav-pill.primary { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+  .jump-tabs { display: flex; gap: 7px; overflow-x: auto; padding-top: 10px; scrollbar-width: none; }
+  .jump-tabs::-webkit-scrollbar { display: none; }
+  .jtab {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .jtab:hover { color: var(--text); border-color: var(--accent); }
+  main { max-width: 1020px; margin: 0 auto; padding: 16px 14px 0; display: flex; flex-direction: column; gap: 18px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card h3 { font-size: 13.5px; font-weight: 700; color: #e2e8f0; margin: 14px 0 6px; }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .b-live { background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .b-doc { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.32); }
+  .b-blue { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 12.5px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); color: #e2e8f0; font-weight: 700; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+  .sub-box {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .sub-box.good { border-color: rgba(52, 211, 153, 0.35); }
+  .sub-box.bad { border-color: rgba(248, 113, 113, 0.35); }
+  .sub-box h4 { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
+  .sub-box.good h4 { color: var(--green); }
+  .sub-box.bad h4 { color: var(--red); }
+  ul.clean { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #dbeafe; }
+  .cmd-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #0b1220;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-top: 7px;
+  }
+  .cmd-box code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #e0f2fe;
+    word-break: break-all;
+  }
+  .copy-btn {
+    flex-shrink: 0;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .copy-btn:active { transform: scale(0.96); }
+  .flow-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .fstep {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .farrow { color: var(--accent); font-weight: 800; }
+  .shot-fig {
+    margin-top: 12px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .shot-fig img { width: 100%; display: block; cursor: zoom-in; }
+  .shot-cap {
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  .shot-cap strong { color: #f1f5f9; }
+  .note-warn {
+    margin-top: 10px;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #fef3c7;
+  }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(2, 6, 23, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 92vh; border-radius: 8px; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    background: #0ea5e9;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 90;
+  }
+  .toast.show { opacity: 1; }
+  footer { text-align: center; font-size: 11.5px; color: var(--muted); padding: 18px 14px 0; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-inner">
+    <div class="head-row">
+      <div class="brand">
+        <h1>🧱 3D 白模与深度改皮指南（A / B / C / D）</h1>
+        <p>Auto-Drama 实测对比图、Bot 指令示例与选型速查（2026-12-23 更新）</p>
+      </div>
+      <div class="nav-links">
+        <a class="nav-pill" href="console.html">⚙️ 配置台</a>
+        <a class="nav-pill" href="guide.html">📘 总教程</a>
+        <a class="nav-pill primary" href="index.html">🎨 画风墙</a>
+      </div>
+    </div>
+    <nav class="jump-tabs">
+      <a class="jtab" href="#matrix">一秒选型</a>
+      <a class="jtab" href="#scheme-d">方案 D（深度改皮）</a>
+      <a class="jtab" href="#scheme-a">方案 A（短剧默认）</a>
+      <a class="jtab" href="#scheme-bc">方案 B &amp; C（文档归档）</a>
+      <a class="jtab" href="#cmds">指令速查</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 选型表 -->
+  <section id="matrix" class="card">
+    <h2>🧭 一秒选型：A / D / <code>/remake</code> / B / C 到底用哪个？</h2>
+    <p class="muted">一句话口诀：<strong>原创短剧走 A</strong>；<strong>有原片大改背景保全身动作走 D</strong>；<strong>有原片保留原背景只换人走 <code>/remake</code></strong>；B 与 C 仅作技术归档暂不接线。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>方案</th>
+            <th>状态</th>
+            <th>输入要求</th>
+            <th>背景与道具</th>
+            <th>锁脸 / 微表情</th>
+            <th>全身动作 / 切镜</th>
+            <th>算力与出片</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>方案 A</strong><br><span class="muted">GNM 白模 + 3 锚图</span></td>
+            <td><span class="badge b-live">✅ 短剧默认</span></td>
+            <td>纯剧本（无原片）</td>
+            <td>按场景锚图生成全新环境</td>
+            <td>极强（最多 3 锚图混传）<br><span class="muted">含眨眼/挑眉/口型</span></td>
+            <td>双人/单人中近景调度</td>
+            <td>锚图：空闲 L4 复用 / <code>flow_nb3→nova→vertex</code><br>白模：纯 CPU｜成片：Flow <code>1080p</code></td>
+          </tr>
+          <tr>
+            <td><strong>方案 D</strong><br><span class="muted">Depth-Anything-V2</span></td>
+            <td><span class="badge b-live">✅ 已上线 /depth</span></td>
+            <td>参考视频（可加 0~3 锚图）</td>
+            <td><strong>全部重绘</strong>（白天变黄昏/现代变古装）</td>
+            <td>选挂锚图可锁脸<br><span class="muted">细微嘟嘴会略抹平</span></td>
+            <td><strong>极强</strong>（挥手/走台阶/特效/切镜）</td>
+            <td>深度提取：L4 实测 <code>60.8s</code><br>成片：Flow <code>Omni 1.2</code> <code>1080p/720p</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>/remake</code></strong><br><span class="muted">Viggle-Remake-Swap</span></td>
+            <td><span class="badge b-live">✅ 已上线</span></td>
+            <td>参考视频 + 主角定妆图</td>
+            <td><strong>保留原片真实背景与道具</strong></td>
+            <td>强（<code>--pins</code> 关键帧锚定）</td>
+            <td>原样保留（含衣摆/物体位置）</td>
+            <td>全程 Colab L4（<code>12.2s</code> 实测 <code>14.7m</code>）</td>
+          </tr>
+          <tr>
+            <td><strong>方案 B</strong><br><span class="muted">GNM 纯灰模</span></td>
+            <td><span class="badge b-doc">📝 仅文档归档</span></td>
+            <td>真人近景原片（≥5s）</td>
+            <td>全部重绘</td>
+            <td>弱锁脸 / 强微表情（约 1 帧延迟）</td>
+            <td>❌ 无手臂/无拉镜</td>
+            <td>灰模：6~9m｜成片：Flow <code>1080p</code></td>
+          </tr>
+          <tr>
+            <td><strong>方案 C</strong><br><span class="muted">gnm_studio 蓝头模</span></td>
+            <td><span class="badge b-doc">📝 仅文档归档</span></td>
+            <td>真人近景 + 明确参考照</td>
+            <td>易被参考图光影带跑</td>
+            <td><strong>最强</strong>（100% 锁脸 + 0 帧延迟）</td>
+            <td>拉镜可跟，无手脚</td>
+            <td>蓝模 + L4 <code>MiniMax-H3</code> <code>512p</code> 无声</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 方案 D -->
+  <section id="scheme-d" class="card">
+    <h2>🎬 方案 D：深度脱敏改皮二创 <span class="badge b-live">✅ 已接入 /depth 与 /previz depth</span></h2>
+    <p class="muted">把真人参考视频自动转成<strong>按镜切点归一化的灰度深度图</strong>（<code>Depth-Anything-V2-Large-hf</code>），既绕开 Flow 网页对真人/幼态人脸的拒传审核，又保留全身动作、手势、特效轨迹与切镜节奏，再可选叠加 <strong>0~3 张锚定图</strong>喂给 Flow <code>Omni 1.2 Flash</code>。</p>
+
+    <div class="flow-strip">
+      <div class="fstep">1. 原视频/链接/回复</div><span class="farrow">→</span>
+      <div class="fstep">2. 裁规范 5~8s + L4 深度提取 (~60.8s)</div><span class="farrow">→</span>
+      <div class="fstep">3. 可选 0~3 张锚定图混传</div><span class="farrow">→</span>
+      <div class="fstep">4. Flow Omni 1.2 1080p/720p 回传</div>
+    </div>
+
+    <h3>4 种超简单用法（点击右上角复制发给 Bot）</h3>
+    <div class="cmd-box">
+      <code>/depth</code>
+      <button class="copy-btn" data-copy="/depth">复制</button>
+    </div>
+    <p class="muted" style="margin-top:4px;">打开交互接单台：传视频（或粘贴链接）→ 可选补传 1~3 张锚定图锁脸/锁景 → 点「🚀 立即开始」。</p>
+
+    <div class="cmd-box">
+      <code>/depth https://x.com/xxx/status/123 | A young East Asian woman in an emerald wool coat and amber scarf walking along a romantic cobblestone European street at dusk, floating golden musical notes tracing her fingertips, 35mm cinema</code>
+      <button class="copy-btn" data-copy="/depth https://x.com/xxx/status/123 | A young East Asian woman in an emerald wool coat and amber scarf walking along a romantic cobblestone European street at dusk, floating golden musical notes tracing her fingertips, 35mm cinema">复制</button>
+    </div>
+    <p class="muted" style="margin-top:4px;">一句话直发（<code>|</code> 前为 X / YouTube / 直链 / Drive 路径，<code>|</code> 后为目标画面提示词）。</p>
+
+    <div class="cmd-box">
+      <code>/depth demo</code>
+      <button class="copy-btn" data-copy="/depth demo">复制</button>
+    </div>
+    <p class="muted" style="margin-top:4px;">一键用已归档 X 版《爱乐之城》验证片段体验完整「深度提取 → Flow 出片」闭环。</p>
+
+    <div class="cmd-box">
+      <code>/previz depth 穿炭灰西装的年轻男性在雨夜东京霓虹街口挥手起舞，电影写实胶片质感</code>
+      <button class="copy-btn" data-copy="/previz depth 穿炭灰西装的年轻男性在雨夜东京霓虹街口挥手起舞，电影写实胶片质感">复制</button>
+    </div>
+    <p class="muted" style="margin-top:4px;">长按<strong>回复任意视频消息</strong>发送上面命令（不带 <code>|</code>），直接对被回复视频跑 D 方案！</p>
+
+    <h3>⚠️ 提示词正反例（避坑 <code>LL-009</code>）</h3>
+    <div class="grid-2">
+      <div class="sub-box good">
+        <h4>✅ 正确写法：只描述目标画面外观</h4>
+        <ul class="clean">
+          <li>「穿墨绿呢大衣与琥珀丝巾的年轻东亚女性，黄昏欧式鹅卵石街，暖黄路灯，指尖飘起金色五线谱」</li>
+          <li>「穿黑色皮夹克的年轻男性，赛博雨夜高架桥下转身走上台阶」</li>
+          <li>只吃灰度深度图时，模型不会看见旧衣服；越干净越电影感。</li>
+        </ul>
+      </div>
+      <div class="sub-box bad">
+        <h4>❌ 错误写法：提到原视频旧外观/“替换”</h4>
+        <ul class="clean">
+          <li>「把穿粉色毛衣和白裙的女孩换成男的」</li>
+          <li>实测踩坑：把“粉开衫/白裙”写进正提示词会泄漏到新主角身上！</li>
+          <li>若方位严格不容许左右镜像（Flow 偶发翻转），改切 L4 <code>LTX-2.5 IC-LoRA</code>。</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="shot-fig">
+      <img src="covers/previz_scheme_d_compare.webp" alt="方案 D 四路同帧对比图" loading="lazy" />
+      <figcaption class="shot-cap">
+        <strong>方案 D 实测 4 路同帧对比（点击放大）</strong><br>
+        第 1 行：X 原片（<code>1280×720 / 24fps</code>）｜第 2 行：<code>Depth-Anything-V2</code> 按切镜 <code>f100</code> 归一化灰度深度图｜第 3 行：<strong>Flow <code>Omni 1.2 Flash</code> 实测成片（<code>5.03s / 48kHz</code>）</strong>——人物、穿搭、街景全部重绘，且完整保留指尖五线谱与走位（注：<code>t=4.65s</code> 台阶略镜像至左侧）｜第 4 行：L4 <code>LTX-2.5 IC-LoRA (0.65)</code>——严格锁住台阶在右侧方位。
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 方案 A -->
+  <section id="scheme-a" class="card">
+    <h2>🧬 方案 A：短剧默认流程（锚图闭环 + 纯 CPU GNM 白模） <span class="badge b-live">✅ 默认已上线</span></h2>
+    <p class="muted">日常给 Bot 发剧本/热点选题开拍短剧时（<code>/gpu auto</code> + <code>/previz on</code>）自动命中，<strong>跳过冗余 <code>02_keyframes/</code></strong>，直接产锚图 + 纯 CPU 白模 → Flow <code>Omni 1.2 Flash</code> 直出 <code>1080p / 48kHz</code> 成片。</p>
+    <div class="flow-strip">
+      <div class="fstep">空闲保活 L4 分工产锚卸显存<br><span class="muted">（无保活卡：flow_nb3 → nova → vertex）</span></div><span class="farrow">→</span>
+      <div class="fstep">纯 CPU GNM Head v4 白模<br><span class="muted">（≥5.0s · 固定脸型 · 0 GPU）</span></div><span class="farrow">→</span>
+      <div class="fstep">Flow 混传白模 + 3 锚定图<br><span class="muted">（0 积分直下 1080p / 48kHz）</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="sub-box good">
+        <h4>空闲保活 L4 产锚分工（自动卸显存）</h4>
+        <ul class="clean">
+          <li><strong>角色单人定妆</strong>：<code>MOSS-Image-SFT</code>（8步 DMD）→ 2 轮不过切 <code>MiniMax-H3-Image</code></li>
+          <li><strong>场景/道具特例 0（英文大字）</strong>：<code>Ideogram 4.6-dev</code></li>
+          <li><strong>场景/道具常规</strong>：热盘已缓存 <code>H3-Image</code> / 冷盘 <code>FLUX.2-klein-4B</code> → 2 轮不过切 <code>H3-Image</code></li>
+          <li>产完立即 <code>restart-kernel</code> 释放显存并保留热机！</li>
+        </ul>
+      </div>
+      <div class="sub-box">
+        <h4>无保活卡兜底优先级</h4>
+        <ul class="clean">
+          <li>① <strong><code>flow_nb3</code></strong>（<code>intel-mac</code> 在线且已登录，0 现金 API 费，光影最协调）</li>
+          <li>② <strong><code>nova</code></strong>（GCP 小主机直调，参考图优先 <code>intel-mac</code> OSS 中继）</li>
+          <li>③ <strong><code>vertex</code></strong>（最终保底，受 <code>paid_guard</code> 急停保护）</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="shot-fig">
+      <img src="covers/previz_scheme_a_compare.webp" alt="方案 A 无锚图 vs 3 锚定图 1080p 对比" loading="lazy" />
+      <figcaption class="shot-cap">
+        <strong>方案 A 实测对比：无锚图 vs 3 张锚定图混传（点击放大）</strong><br>
+        第 1 行：纯 CPU <code>GNM Head v4</code> + Blender 白模｜第 2 行：无锚定图旧版（<code>720p</code>，随机脸与米白墙）｜第 3 行：<strong>叠加女主/男主/客厅空景 3 张锚定图新版（<code>1920×1080 / 5.01s / 48kHz AAC</code>）</strong>——面孔、眼镜、大衣丝巾及鼠尾草绿客厅挂画落地灯茶几杯夹 100% 锁定，表情口型逐帧对齐。
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 方案 B & C -->
+  <section id="scheme-bc" class="card">
+    <h2>📝 方案 B 与方案 C：为何暂不接线 &amp; 简化替代方案 <span class="badge b-doc">仅文档归档</span></h2>
+    <p class="muted">这两条路线实验均已跑通归档，但底层需要跑 <code>GLR edge_xxs → GMR → JAX FirstOrderFitter → Mitsuba 渲染</code>（90 帧需 <strong>6~9 分钟</strong>），日常操作较繁琐且适用面较窄，因此<strong>暂不接进 Bot 菜单</strong>，仅在文档与本页留档备查。</p>
+
+    <div class="grid-2">
+      <div class="sub-box">
+        <h4>方案 B（GNM 纯灰模 ≥5s → Flow Omni 1.2）</h4>
+        <ul class="clean">
+          <li><strong>效果</strong>：实测 0 积分下载 <code>1920×1080 / 5.01s / 48kHz</code>，微表情自然（约 1 帧轻微延迟）。</li>
+          <li><strong>短板</strong>：无手臂/无拉镜/不能强锁某张参考照脸，且短片必须拉长至 <code>≥5.0s</code>。</li>
+          <li><strong>更简洁替代</strong>：多数场景直接用 <strong>方案 D（<code>/depth</code>，快 6~9 倍）</strong> 或 <strong><code>/remake</code></strong> 即可替代！</li>
+        </ul>
+      </div>
+      <div class="sub-box">
+        <h4>方案 C（gnm_studio 蓝头模 → MiniMax-H3 Face Motion）</h4>
+        <ul class="clean">
+          <li><strong>效果</strong>：L4 <code>376.4s</code> 出 <code>896×512 / 3.75s / 无音轨</code>，<strong>100% 锁死参考照脸 + 0 帧延迟微表情</strong>（4 个 LoRA 已归档 Drive <code>00_models/tela_h3/loras/</code>）。</li>
+          <li><strong>为何绕不开蓝模</strong>：<code>Face Motion v1.0 LoRA</code> 训练时绑定死了黑底青蓝分区色表，去蓝模会漂移。</li>
+          <li><strong>极窄适用场景</strong>：仅限「3D 大角度转头 + 极致 0 延迟微表情 + 100% 锁死定妆照且不露原片像素」。只需基础对口型时建议改用轻量 2D 驱动（LivePortrait / MuseTalk 等）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="shot-fig">
+      <img src="covers/previz_scheme_b_compare.webp" alt="方案 B 灰模 4 路对比图" loading="lazy" />
+      <figcaption class="shot-cap">
+        <strong>方案 B 实测 4 路对比（点击放大）</strong><br>
+        第 1 行：X 参考原片｜第 2 行：方案 D（<code>Depth</code> → Flow <code>Omni 1.2</code>，保全身手势与五线谱）｜第 3 行：方案 B 中间态（<code>GNM</code> 纯灰模，拉长 <code>5.00s</code>，零真人像素）｜第 4 行：<strong>方案 B 成片（Flow <code>Omni 1.2 Flash</code> <code>1080p / 48kHz</code>）</strong>（微表情准确，但无手部动作与原背景）。
+      </figcaption>
+    </figure>
+
+    <figure class="shot-fig">
+      <img src="covers/previz_scheme_c_compare.webp" alt="A/B/C/D 五行总对比图" loading="lazy" />
+      <figcaption class="shot-cap">
+        <strong>方案 C 及全路线 5 行同帧总览（点击放大）</strong><br>
+        第 1 行：X 参考原片｜第 2 行：方案 D（<code>Depth</code> → Flow <code>Omni 1.2</code>）｜第 3 行：方案 B（灰模 → Flow <code>Omni 1.2</code> <code>1080p</code>）｜第 4 行：方案 C 中间态（<code>gnm_studio</code> 黑底蓝头模）｜第 5 行：<strong>方案 C 成片（<code>MiniMax-H3 Ref2VA INT8 + Face Motion 512p LoRA</code>）</strong>——锁脸与嘟嘴/露齿笑 0 帧延迟还原最强，但受参考图白昼光影影响且默认无声。
+      </figcaption>
+    </figure>
+
+    <div class="note-warn">
+      <strong>待办实验记录（<code>non-l4-minimax-h3-previz</code>）：</strong> 等后续抢到非 L4 保活卡（<code>A100 40G/80G</code> / <code>H100</code> / <code>G4</code>）后，将实测 <code>deployment/previz_comfyui_runner.py</code> 的 <code>MiniMax-H3 Ref2VA + Fun-ControlNet-Union 2.0 + 4步 Turbo</code> 控制流效果。
+    </div>
+  </section>
+
+  <!-- 指令速查 -->
+  <section id="cmds" class="card">
+    <h2>⌨️ Bot 相关指令速查（点击一键复制）</h2>
+    <div class="grid-2">
+      <div>
+        <div class="cmd-box"><code>/previz</code><button class="copy-btn" data-copy="/previz">复制</button></div>
+        <div class="cmd-box"><code>/previz on</code><button class="copy-btn" data-copy="/previz on">复制</button></div>
+        <div class="cmd-box"><code>/previz off</code><button class="copy-btn" data-copy="/previz off">复制</button></div>
+        <div class="cmd-box"><code>/previz run</code><button class="copy-btn" data-copy="/previz run">复制</button></div>
+        <div class="cmd-box"><code>/previz guide</code><button class="copy-btn" data-copy="/previz guide">复制</button></div>
+      </div>
+      <div>
+        <div class="cmd-box"><code>/depth</code><button class="copy-btn" data-copy="/depth">复制</button></div>
+        <div class="cmd-box"><code>/depth demo</code><button class="copy-btn" data-copy="/depth demo">复制</button></div>
+        <div class="cmd-box"><code>/previz flow</code><button class="copy-btn" data-copy="/previz flow">复制</button></div>
+        <div class="cmd-box"><code>/previz comfy</code><button class="copy-btn" data-copy="/previz comfy">复制</button></div>
+        <div class="cmd-box"><code>/previz head capsule</code><button class="copy-btn" data-copy="/previz head capsule">复制</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Auto-Drama Creator · GitHub Pages 静态说明页（零密钥、0 GCP 出站）｜ <a href="console.html">返回配置台</a> · <a href="guide.html">返回总教程</a>
+</footer>
+
+<div class="lightbox" id="lb"><img id="lbImg" alt="对比图大图预览" /></div>
+<div class="toast" id="toast">已复制指令</div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+  }
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const txt = btn.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+      }
+      showToast("已复制：" + (txt.length > 26 ? txt.slice(0, 26) + "…" : txt));
+    });
+  });
+  const lb = document.getElementById("lb");
+  const lbImg = document.getElementById("lbImg");
+  document.querySelectorAll(".shot-fig img").forEach((im) => {
+    im.addEventListener("click", () => {
+      lbImg.src = im.src;
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+</script>
+</body>
+</html>
