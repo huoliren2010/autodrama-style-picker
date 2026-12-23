@@ -391,6 +391,7 @@
       </div>
       <div class="head-actions">
         <a id="styleWallLink" class="mini-link" href="index.html">🎨 大图墙</a>
+        <a id="previzGuideLink" class="mini-link" href="previz_guide.html">🧱 对比</a>
         <a id="guideLink" class="mini-link" href="guide.html">📘 图文</a>
         <button id="themeBtn" type="button" class="mini-link">🌗</button>
       </div>
@@ -728,9 +729,9 @@
 
       const r = state.remake;
       const rNodes = [
-        { id: 1, step: "📹 素材", name: "参考片+人物", meta: r.refTab === "local" ? (r.refLocalFile ? r.refLocalFile.name : "本地2-15s") : "云链" },
-        { id: 2, step: "④ 重打光", name: "换人换景·引擎", meta: r.backend === "flow_recreate" ? "🌊Flow" : (r.backend === "tela_auto" ? "⚡Tela" : "🐍Diffusers") },
-        { id: 3, step: "⑤⑥ 交付", name: "包装·分发", meta: r.captionStyle },
+        { id: 1, step: "④ 素材", name: "参考片+人像", meta: r.refTab === "local" ? (r.refLocalFile ? r.refLocalFile.name : "最长180s") : "云链" },
+        { id: 2, step: "⑤ 选模式", name: "3 大改拍引擎", meta: r.backend === "depth_flow" ? "🎬D深度" : (r.backend === "flow_recreate" ? "🌊Flow" : (r.backend === "tela_auto" ? "🎭Viggle" : "🐍Diffusers")) },
+        { id: 3, step: "⑥ 交付", name: "包装·分发", meta: r.captionStyle },
       ];
       rail.innerHTML = rNodes.map(n => `
         <button type="button" class="pipe-node ${state.remakeNode === n.id ? "active" : ""}" data-rnode="${n.id}">
@@ -1266,7 +1267,12 @@
           c.onclick = () => { r.audioMode = k; haptic("sel"); renderAll(); };
           eb.appendChild(c);
         }
-        for (const [k, lbl] of [["flow_recreate", "🌊 Flow 高清二创 (0积分Veo/Omni)"], ["tela_auto", "⚡ Tela NVFP4/INT4 (G4/L4)"], ["diffusers_safe", "🐍 Diffusers 稳态"]]) {
+        for (const [k, lbl] of [
+          ["tela_auto", "🎭 留原背景 · 换人/换装 (Colab Viggle 6步)"],
+          ["flow_recreate", "🌊 留原背景 · Flow 高清重画 (0积分)"],
+          ["depth_flow", "🎬 换背景/画风 · 保动作运镜 (方案 D 深度)"],
+          ["diffusers_safe", "🐍 Diffusers 稳态兜底"],
+        ]) {
           const c = document.createElement("button");
           c.type = "button";
           c.className = "opt-card row-between" + (r.backend === k ? " selected" : "");
@@ -1501,7 +1507,7 @@
       const chT = r.charTab === "cloud" ? "c" : (r.charTab === "cast" ? "k" : (r.charTab === "keep" ? "n" : "l"));
       const rlS = r.relightMode === "studio_softbox" ? "s" : "p";
       const auS = r.audioMode === "en_tts_dub" ? "e" : (r.audioMode === "sfx_only" ? "s" : "o");
-      const bkS = r.backend === "flow_recreate" ? "f" : (r.backend === "diffusers_safe" ? "d" : "t");
+      const bkS = r.backend === "depth_flow" ? "p" : (r.backend === "flow_recreate" ? "f" : (r.backend === "diffusers_safe" ? "d" : "t"));
       const arS = r.outAspect === "16:9" ? "w" : (r.outAspect === "9:16" ? "v" : "m");
       const capS = r.captionStyle === "subtle" ? "s" : (r.captionStyle === "none" ? "n" : "c");
       const pubS = r.publishMode === "multi_queue" ? "q" : (r.publishMode === "drive_only" ? "d" : "p");
@@ -1570,7 +1576,7 @@
         if (liveBal) live.push(`<span class="chip chip-amber">Nova ${liveBal}${liveVip ? " · VIP" + liveVip : ""}</span>`);
       } else if (t === "remake") {
         live.push('<span class="chip chip-purple">🔒 07_remake_tasks/ 隔离</span>');
-        live.push('<span class="chip chip-amber">Ref2VA 限 2–15s</span>');
+        live.push('<span class="chip chip-amber">最长 180s（D 深度 5–8s）</span>');
       } else {
         live.push('<span class="chip chip-cyan">📘 3 跑道 · 指令与工作流速查</span>');
       }
